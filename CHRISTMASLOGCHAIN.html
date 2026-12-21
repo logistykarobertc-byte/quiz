@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Świąteczny Łańcuch Logistyczny — Plansza 40 Zadań</title>
+    <title>Świąteczny Łańcuch Logistyczny — Plansza 64 Zadań</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600;700&display=swap');
 
@@ -392,12 +392,12 @@
             <img id="img-sleigh" alt="Sanie Mikołaja">
             <div class="banner-title">Świąteczny Łańcuch Logistyczny</div>
         </div>
-        <div class="progress-pill" id="progress-pill">Pole: START (0 / 40)</div>
+        <div class="progress-pill" id="progress-pill">Pole: START (0 / 64)</div>
     </div>
 
     <div class="app-shell">
         <div class="panel">
-            <h2>Plansza Logistyczna (40 etapów)</h2>
+            <h2>Plansza Logistyczna (64 etapów)</h2>
             <div class="board-wrap" id="board-wrap">
                 <img id="img-board" alt="Plansza" class="board-bg-img">
                 <svg class="board-svg" viewBox="0 0 1000 750" preserveAspectRatio="none">
@@ -411,7 +411,7 @@
         <div class="panel">
             <div id="screen-start">
                 <h2>Wybór drużyny (8 grup × 4 osoby)</h2>
-                <p>Rozwiążcie <b>40 zadań</b>: obsługa klienta, magazynowanie, transport wewnętrzny oraz środki transportu.</p>
+                <p>Rozwiążcie <b>64 zadania</b>: obsługa klienta, magazynowanie, transport wewnętrzny, środki transportu oraz zaawansowana spedycja.</p>
                 <div class="teams-grid" id="teams-container"></div>
                 <div class="roster-box">
                     <label for="team-name-input" style="display:block; font-size:0.9rem; color:var(--xmas-gold); font-weight:700; margin-bottom:6px;">
@@ -540,12 +540,15 @@
         ];
 
         const questions = [
+            // === 1. OBSŁUGA KLIENTA (1–6) ===
             { type:"abcd", category:"Obsługa klienta", question:"Odbiorca zgłasza brak 2 kartonów w przesyłce. Co należy zrobić najpierw?", hint:"Obsługa zgłoszenia", options:["Zostawić sprawę bez wpisu","Przyjąć zgłoszenie, sprawdzić zapisy wydania i nadać numer","Wystawić korektę bez kontroli stanu","Odesłać do działu kadr"], answer:1, points:10 },
             { type:"abcd", category:"Obsługa klienta", question:"Dostawa będzie opóźniona o 2 godziny. Jak postąpić?", hint:"Kontakt z odbiorcą", options:["Poczekać aż kierowca dojedzie","Anulować zamówienie","Uprzedzić odbiorcę i ustalić nowy termin","Zmienić status na doręczone"], answer:2, points:10 },
             { type:"erp_fill", category:"Obsługa klienta", question:"Na 100 zamówień 90 dotarło na czas i w komplecie. Jaki to procent?", hint:"Procent", fields:[{ id:"otif_ok", label:"Wynik (tylko liczba):", expected:"90" }], points:15 },
             { type:"abcd", category:"Obsługa klienta", question:"Jak nazywa się przyjmowanie zwrotów od odbiorców i reklamacji?", hint:"Kierunek przepływu", options:["Załadunek czołowy","Odprawa celna","Inwentaryzacja roczna","Logistyka zwrotów"], answer:3, points:10 },
             { type:"abcd", category:"Obsługa klienta", question:"Co najlepiej potwierdza odebranie towaru przez klienta?", hint:"Potwierdzenie", options:["Podpisany druk odbioru","Rozmowa telefoniczna","Zapowiedź mailowa","Zdjęcie regału"], answer:0, points:10 },
             { type:"match", category:"Obsługa klienta", question:"Połącz pojęcia z opisami:", hint:"Dopasowanie", pairs:[{left:"Reklamacja",right:"Zgłoszenie wady lub braku"},{left:"Zwrot",right:"Odesłanie towaru przez klienta"},{left:"Termin dostawy",right:"Ustalony czas przyjazdu"},{left:"Kompletność",right:"Zgadza się ilość i asortyment"}], points:15 },
+
+            // === 2. MAGAZYNOWANIE (7–20) ===
             { type:"visual", category:"Magazynowanie", question:"Rozpoznaj druk widoczny na zdjęciu:", hint:"Druk magazynowy", visualHTML:photoCard("pz.jpeg","Druk magazynowy"), options:["WZ","MM","PZ","RW"], answer:2, points:10 },
             { type:"visual", category:"Magazynowanie", question:"Rozpoznaj druk widoczny na zdjęciu:", hint:"Druk magazynowy", visualHTML:photoCard("wz.jpeg","Druk magazynowy"), options:["PZ","WZ","RW","MM"], answer:1, points:10 },
             { type:"visual", category:"Magazynowanie", question:"Rozpoznaj druk widoczny na zdjęciu:", hint:"Druk magazynowy", visualHTML:photoCard("mm.jpeg","Druk magazynowy"), options:["RW","PZ","WZ","MM"], answer:3, points:10 },
@@ -560,6 +563,8 @@
             { type:"abcd", category:"Magazynowanie", question:"Do czego służy system WMS?", hint:"System", options:["Do malowania naczep","Do wypłaty pensji","Do zarządzania towarem i lokalizacjami","Do tankowania paliwa"], answer:2, points:10 },
             { type:"abcd", category:"Magazynowanie", question:"Na czym polega kompletacja?", hint:"Proces", options:["Na sprzątaniu ramp","Na wystawianiu faktury","Na przeglądzie auta","Na pobraniu towarów według listy do wysyłki"], answer:3, points:10 },
             { type:"abcd", category:"Magazynowanie", question:"Co oznacza przeładunek bezpośredni bez odkładania na regał?", hint:"Operacja", options:["Szybkie przeniesienie z dostawy na wysyłkę","Roczne składowanie","Pakowanie w skrzynie","Liczenie raz na 5 lat"], answer:0, points:10 },
+
+            // === 3. TRANSPORT WEWNĘTRZNY (21–30) ===
             { type:"visual", category:"Transport wewnętrzny", question:"Rozpoznaj urządzenie na zdjęciu:", hint:"Sprzęt", visualHTML:photoCard("paleciak.jpeg","Sprzęt"), options:["Reach truck","Paleciak","Wózek systemowy","Naczepa"], answer:1, points:10 },
             { type:"visual", category:"Transport wewnętrzny", question:"Rozpoznaj urządzenie na zdjęciu:", hint:"Sprzęt", visualHTML:photoCard("reach truck.jpeg","Sprzęt"), options:["Paleciak","Wózek platformowy","Reach truck","Wywrotka"], answer:2, points:10 },
             { type:"visual", category:"Transport wewnętrzny", question:"Gdzie najlepiej sprawdzi się urządzenie ze zdjęcia?", hint:"Zastosowanie", visualHTML:photoCard("wozek systemowy.png","Sprzęt"), options:["Na budowie w błocie","W transporcie morskim","Na parkingu","W wąskich korytarzach regałowych"], answer:3, points:10 },
@@ -570,6 +575,8 @@
             { type:"visual", category:"Transport wewnętrzny", question:"Co przedstawia oznaczenie na zdjęciu?", hint:"Oznaczenie", visualHTML:photoCard("log label.jpeg","Oznaczenie"), options:["Etykieta wysyłkowa","Instrukcja TV","Paragon","Dowód rejestracyjny"], answer:0, points:10 },
             { type:"abcd", category:"Transport wewnętrzny", question:"Co należy wykonać przed wjazdem wózkiem do naczepy?", hint:"BHP", options:["Zostawić auto na luzie","Zablokować koła i sprawdzić mostek","Podnieść widły na maksa","Zasłonić światła"], answer:1, points:10 },
             { type:"abcd", category:"Transport wewnętrzny", question:"Po co skanuje się lokalizację i towar podczas kompletacji?", hint:"Kontrola", options:["Dla dźwięku","Dla zmniejszenia wagi","Dla uniknięcia pomyłek","Nie ma znaczenia"], answer:2, points:10 },
+
+            // === 4. ŚRODKI TRANSPORTU (31–40) ===
             { type:"visual", category:"Środki transportu", question:"Rozpoznaj zabudowę na zdjęciu:", hint:"Zabudowa", visualHTML:photoCard("kurtynowa.jpeg","Zabudowa"), options:["Wywrotka","Niskopodwoziowa","Cysterna","Kurtynowa"], answer:3, points:10 },
             { type:"visual", category:"Środki transportu", question:"Rozpoznaj zabudowę na zdjęciu:", hint:"Zabudowa", visualHTML:photoCard("nikopodwoziowa.jpeg","Zabudowa"), options:["Niskopodwoziowa","Kurtynowa","Chłodnia","Furgon"], answer:0, points:10 },
             { type:"visual", category:"Środki transportu", question:"Do czego służy pojazd ze zdjęcia?", hint:"Zastosowanie", visualHTML:photoCard("wywrotka.jpeg","Zabudowa"), options:["Do aut osobowych","Do materiałów sypkich","Do mrożonek","Do mebli"], answer:1, points:10 },
@@ -579,7 +586,39 @@
             { type:"erp_fill", category:"Środki transportu", question:"Pojazd jedzie 3 godziny ze średnią prędkością 80 km/h. Jaki dystans pokona?", hint:"Dystans", fields:[{ id:"d2", label:"Kilometry (tylko liczba):", expected:"240" }], points:15 },
             { type:"abcd", category:"Środki transportu", question:"Średnia prędkość to 80 km/h, a czas jazdy wynosi 4 godziny. Jaki to dystans?", hint:"Dystans", options:["240 km","400 km","320 km","180 km"], answer:2, points:10 },
             { type:"abcd", category:"Środki transportu", question:"Pojazd jedzie 1,5 godziny ze średnią prędkością 80 km/h. Jaki to dystans?", hint:"Dystans", options:["80 km","160 km","100 km","120 km"], answer:3, points:10 },
-            { type:"abcd", category:"Środki transportu", question:"Trasa ma 400 km, a średnia prędkość wynosi 80 km/h. Ile trwa jazda?", hint:"Czas", options:["5 godzin","4 godziny","6 godzin","8 godzin"], answer:0, points:10 }
+            { type:"abcd", category:"Środki transportu", question:"Trasa ma 400 km, a średnia prędkość wynosi 80 km/h. Ile trwa jazda?", hint:"Czas", options:["5 godzin","4 godziny","6 godzin","8 godzin"], answer:0, points:10 },
+
+            // === 5. DOKUMENTACJA I PRAWO TRANSPORTOWE (41–46) ===
+            { type:"abcd", category:"Dokumentacja i prawo", question:"Który z poniższych elementów jest obowiązkowy na fakturze sprzedaży?", hint:"Wymogi podatkowe", options:["Numer rejestracyjny naczepy","Kolejny numer nadany w ramach jednej lub więcej serii","Kod taryfy celnej dla każdego klienta","Numer plomby celnej"], answer:1, points:15 },
+            { type:"abcd", category:"Dokumentacja i prawo", question:"Co jest obowiązkowym elementem faktury sprzedaży obok daty wystawienia i danych stron?", hint:"Wymogi podatkowe", options:["Nazwa przewoźnika","Waga brutto palety","Miara i ilość dostarczonych towarów lub zakres wykonanych usług","Numer zlecenia spedycyjnego"], answer:2, points:15 },
+            { type:"abcd", category:"Dokumentacja i prawo", question:"Czego nie wymaga się jako stałego elementu każdej faktury sprzedaży?", hint:"Wyjątek", options:["Daty wystawienia","Jednostkowej ceny netto","Danych sprzedawcy i nabywcy","Numeru wpisu do rejestru przewoźników"], answer:3, points:15 },
+            { type:"abcd", category:"Dokumentacja i prawo", question:"Co oznacza skrót SMGS?", hint:"Kolej", options:["Umowę o międzynarodowym kolejowym przewozie towarów","Standard kodowania palet","Konwencję o przewozie lotniczym","List przewozowy dla żeglugi śródlądowej"], answer:0, points:15 },
+            { type:"abcd", category:"Dokumentacja i prawo", question:"W jakich relacjach stosuje się przede wszystkim SMGS?", hint:"Kierunek przewozu", options:["Wewnątrz UE między państwami strefy euro","Między państwami stosującymi reżim euroazjatycki, w tym z udziałem przewozów wschodnich","Wyłącznie w transporcie kabotażowym po Polsce","W przewozach promowych przez Bałtyk"], answer:1, points:15 },
+            { type:"match", category:"Dokumentacja i prawo", question:"Połącz regulacje z gałęziami transportu:", hint:"Dopasowanie", pairs:[{left:"ADR",right:"Drogowy przewóz towarów niebezpiecznych"},{left:"RID",right:"Kolejowy przewóz towarów niebezpiecznych"},{left:"IMDG",right:"Morski przewóz towarów niebezpiecznych"},{left:"SMGS",right:"Międzynarodowy kolejowy list przewozowy"}], points:20 },
+
+            // === 6. TOWARY NIEBEZPIECZNE I LOTNICTWO (47–53) ===
+            { type:"abcd", category:"Towary niebezpieczne", question:"Która regulacja dotyczy międzynarodowego drogowego przewozu towarów niebezpiecznych?", hint:"Gałąź transportu", options:["RID","IMDG","ADR","IATA DGR"], answer:2, points:15 },
+            { type:"abcd", category:"Towary niebezpieczne", question:"Który kodeks reguluje morski przewóz towarów niebezpiecznych?", hint:"Gałąź transportu", options:["ADR","RID","ADN","IMDG"], answer:3, points:15 },
+            { type:"abcd", category:"Towary niebezpieczne", question:"Czego dotyczy załącznik/regulamin RID?", hint:"Gałąź transportu", options:["Kolejowy przewóz towarów niebezpiecznych","Przewóz lotniczy poczty","Ubezpieczenie ładunków","Odprawa celna w portach"], answer:0, points:15 },
+            { type:"erp_fill", category:"Towary niebezpieczne", question:"Wpisz trzyliterowy skrót międzynarodowej konwencji drogowego przewozu towarów niebezpiecznych.", hint:"Konwencja", fields:[{ id:"adr_code", label:"Skrót:", expected:"ADR" }], points:15 },
+            { type:"abcd", category:"Lotnictwo i ULD", question:"Co oznacza skrót ULD w lotnictwie towarowym?", hint:"Sprzęt lotniczy", options:["Jednostkę ładunkową dopasowaną do ładowni statku powietrznego","System rezerwacji slotów na lotnisku","Opłatę za postój samolotu","List przewozowy w ruchu lotniczym"], answer:0, points:15 },
+            { type:"abcd", category:"Lotnictwo i ULD", question:"Który przykład należy do urządzeń ULD?", hint:"Wyposażenie", options:["Naczepa wywrotka","Kontener lotniczy lub paleta lotnicza z siatką","Wózek widłowy spalinowy","Barka pchana"], answer:1, points:15 },
+            { type:"abcd", category:"Lotnictwo i ULD", question:"Dlaczego w transporcie lotniczym stosuje się ULD?", hint:"Efektywność", options:["Aby zwiększyć wysokość składowania na regale","Aby pominąć kontrolę bezpieczeństwa","Aby przyspieszyć załadunek, rozładunek i zabezpieczenie ładunku","Aby zastąpić odprawę celną"], answer:2, points:15 },
+
+            // === 7. ŻEGLUGA MORSKA I KONTENERY (54–60) ===
+            { type:"abcd", category:"Żegluga morska", question:"Jaki statek morski jest przystosowany przede wszystkim do przewozu ładunków w kontenerach?", hint:"Typ statku", options:["Zbiornikowiec","Masowiec","Ro-Ro","Kontenerowiec"], answer:3, points:15 },
+            { type:"abcd", category:"Żegluga morska", question:"Jak określa się statek z rampami do wjazdu i zjazdu pojazdów na kołach?", hint:"Typ statku", options:["Ro-Ro","Tankowiec","Drobnicowiec","Gazowiec"], answer:0, points:15 },
+            { type:"abcd", category:"Żegluga morska", question:"Do przewozu jakiego ładunku służy masowiec?", hint:"Typ statku", options:["Samochodów osobowych","Niepakowanych ładunków sypkich, np. zbóż lub rud","Kontenerów chłodniczych","Wyłącznie płynów chemicznych"], answer:1, points:15 },
+            { type:"abcd", category:"Kontenery", question:"Czym charakteryzuje się kontener typu High Cube (HC)?", hint:"Wymiary", options:["Brakiem dachu","Zwiększoną wysokością względem standardu","Wbudowanym agregatem chłodniczym","Otwartymi ścianami bocznymi"], answer:2, points:15 },
+            { type:"abcd", category:"Kontenery", question:"Jaki kontener stosuje się do ładunków wymagających stałej kontrolowanej temperatury?", hint:"Typ kontenera", options:["Open Top","Flat Rack","Tank","Reefer"], answer:3, points:15 },
+            { type:"abcd", category:"Kontenery", question:"Do czego najlepiej nadaje się kontener Open Top?", hint:"Typ kontenera", options:["Do ładunków wysokich ładowanych od góry dźwigiem","Do sypkiego cementu w proszku","Do paliw płynnych","Do ubrań na wieszakach"], answer:0, points:15 },
+            { type:"match", category:"Żegluga i kontenery", question:"Połącz rodzaje kontenerów i statków z ich przeznaczeniem:", hint:"Dopasowanie", pairs:[{left:"Flat Rack",right:"Ładunki ponadgabarytowe i ciężkie"},{left:"Tank",right:"Ciecze i gazy w zbiorniku"},{left:"Zbiornikowiec",right:"Ropa naftowa i produkty płynne"},{left:"Kontenerowiec",right:"Jednostki znormalizowane TEU/FEU"}], points:20 },
+
+            // === 8. NOWE PYTANIA WIZUALNE (61–64) ===
+            { type:"visual", category:"Transport kolejowy", question:"Jaką szerokość ma tor kolejowy widoczny na zdjęciu (w milimetrach)?", hint:"Tor normalny", visualHTML:photoCard("tor1435.jpg","Tor kolejowy"), options:["1000 mm","1435 mm","1520 mm","1668 mm"], answer:1, points:15 },
+            { type:"visual", category:"Dokumentacja i prawo", question:"Jaki dokument przewozowy przedstawia zdjęcie?", hint:"Transport lotniczy", visualHTML:photoCard("AWB.jpg","Dokument przewozowy"), options:["CMR","SMGS","CIM","AWB"], answer:3, points:15 },
+            { type:"visual", category:"Kontenery", question:"Jaka jednostka kontenerowa jest widoczna na zdjęciu?", hint:"Jednostka intermodalna", visualHTML:photoCard("kontener40ft.jpeg","Kontener 40 ft"), options:["Kontener 20 ft","Kontener 40 ft","Kontener Open Top","Kontener Tank"], answer:1, points:15 },
+            { type:"visual", category:"Żegluga morska", question:"Jaki typ statku przedstawia zdjęcie?", hint:"Transport morski", visualHTML:photoCard("kontenerowiec1.webp","Kontenerowiec"), options:["Masowiec","Zbiornikowiec","Ro-Ro","Kontenerowiec"], answer:3, points:15 }
         ];
 
         let selectedTeam = null, currentQ = 0, score = 0, startTime = 0, timerId = null;
@@ -790,7 +829,8 @@
             const pathEl = document.getElementById("board-path");
             pathEl.setAttribute("points", boardCoords.map(([x, y]) => `${x * 10},${y * 7.5}`).join(" "));
 
-            boardCoords.forEach(([x, y], idx) => {
+            for (let idx = 0; idx < questions.length; idx++) {
+                const [x, y] = boardCoords[idx % boardCoords.length];
                 const node = document.createElement("div");
                 node.className = "board-node";
                 node.id = `node-${idx}`;
@@ -798,7 +838,7 @@
                 node.style.top = y + "%";
                 node.textContent = idx + 1;
                 wrap.appendChild(node);
-            });
+            }
             renderLegend();
         }
 
@@ -817,8 +857,8 @@
 
         function moveMarker(stepIndex) {
             const marker = document.getElementById("team-marker");
-            const clamped = Math.min(Math.max(stepIndex, 0), boardCoords.length - 1);
-            const [x, y] = boardCoords[clamped];
+            const clamped = Math.min(Math.max(stepIndex, 0), questions.length - 1);
+            const [x, y] = boardCoords[clamped % boardCoords.length];
             marker.style.left = x + "%";
             marker.style.top = y + "%";
             marker.textContent = `${selectedTeam || "DRUŻYNA"} · ${clamped + 1}`;
