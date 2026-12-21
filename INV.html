@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz: Metody inwentaryzacji (SPL.01)</title>
+    <title>Quiz: Inwentaryzacja</title>
     <style>
         /* ========== ZMIENNE I RESET ========== */
         :root {
@@ -651,9 +651,9 @@
             </div>
 
             <span class="badge-top">1. klasa • Obsługa magazynów (SPL.01)</span>
-            <h1 class="start-title">Quiz: Metody inwentaryzacji</h1>
+            <h1 class="start-title">Quiz: Inwentaryzacja</h1>
             <p class="start-desc">
-                Sprawdzian z <strong>metod inwentaryzacji</strong> (spis z natury, uzgodnienie sald, weryfikacja dokumentów), doboru metod do składników majątku oraz praktycznych sytuacji magazynowych.
+                Sprawdzian z całego działu inwentaryzacji: pojęcia i cele, 3 metody, etapy (przygotowanie, realizacja, rozliczenie), dokumentacja, rodzaje, terminy ustawowe oraz różnice i kompensata.
             </p>
 
             <div class="info-grid">
@@ -690,8 +690,8 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="info-label">Poziom</div>
-                        <div class="info-value">Średni + SVG</div>
+                        <div class="info-label">Zakres</div>
+                        <div class="info-value">Całość + SVG</div>
                     </div>
                 </div>
             </div>
@@ -888,259 +888,259 @@
                 }
                 return "";
             }
-
-            /* ========== 20 PYTAŃ (POZIOM ŚREDNI: 1. KLASA SPL.01) ========== */
+            /* ========== 20 PYTAŃ (CAŁOŚĆ MATERIAŁU: 1. KLASA SPL.01) ========== */
             var baseQuizData = [
                 {
-                    category: "Spis z natury",
+                    category: "Pojęcia i cele",
                     illustration: "warehouse",
-                    question: "Zespół spisowy liczy opakowania i narzędzia na regałach, ale nie ma przy tym osoby materialnie odpowiedzialnej ani jej oświadczenia. Co jest głównym błędem?",
+                    question: "Po co przeprowadza się inwentaryzację w firmie?",
                     options: [
-                        "Brak udziału i oświadczenia osoby odpowiedzialnej za mienie",
-                        "Użycie długopisu zamiast ołówka na arkuszu",
-                        "Podzielenie magazynu na strefy",
-                        "Sprawdzenie stanu jakościowego towarów"
-                    ],
-                    correct: 0,
-                    explanation: "Spis z natury przeprowadza się w obecności osoby materialnie odpowiedzialnej i po pobraniu jej oświadczeń, aby uniknąć sporów o różnice."
-                },
-                {
-                    category: "Uzgodnienie sald",
-                    illustration: "balance",
-                    question: "Firma ma na rachunku bankowym 84 500 zł. Która metoda inwentaryzacji jest właściwa dla tego składnika?",
-                    options: [
-                        "Spis z natury w oddziale banku",
-                        "Uzgodnienie sald z bankiem",
-                        "Szacunek na podstawie średniej z roku",
-                        "Wyłącznie protokół kompensaty"
+                        "Aby zmienić ceny na etykietach w sklepie",
+                        "Aby sprawdzić rzeczywisty stan majątku, porównać go z ewidencją i rozliczyć różnice",
+                        "Aby zwolnić magazynierów na czas urlopu",
+                        "Aby usunąć księgi rachunkowe"
                     ],
                     correct: 1,
-                    explanation: "Środki pieniężne na rachunkach bankowych inwentaryzuje się drogą uzgodnienia (potwierdzenia) sald z bankiem."
+                    explanation: "Głównym celem inwentaryzacji jest ustalenie stanu faktycznego, porównanie go z księgami i rozliczenie ewentualnych różnic."
                 },
                 {
-                    category: "Weryfikacja",
-                    illustration: "documents",
-                    question: "Magazyn korzysta z licencji na system WMS. Dlaczego nie stosuje się tu spisu z natury?",
-                    options: [
-                        "Bo programy komputerowe nie podlegają inwentaryzacji",
-                        "Bo to wartość niematerialna i prawna – sprawdza się ją w dokumentach",
-                        "Bo licencje zawsze wycenia się metodą kompensaty",
-                        "Bo uzgodnienie sald wystarcza dla każdego oprogramowania"
-                    ],
-                    correct: 1,
-                    explanation: "Wartości niematerialne i prawne (np. licencje) weryfikuje się przez porównanie zapisów księgowych z umową, fakturą i dokumentacją."
-                },
-                {
-                    category: "Sytuacja",
-                    illustration: "silo",
-                    question: "W dużym silosie znajduje się cement luzem. Dokładne przeliczenie na sztuki jest niemożliwe, a waga jest chwilowo niesprawna. Jakie podejście pomoże ustalić stan?",
-                    options: [
-                        "Inwentaryzacja szacunkowa (np. pomiar objętości i przeliczenie na masę)",
-                        "Wpisanie zera do arkusza spisowego",
-                        "Potwierdzenie salda u kierowcy",
-                        "Pominięcie silosu do kolejnego roku"
-                    ],
-                    correct: 0,
-                    explanation: "Gdy dokładne ustalenie ilości jest utrudnione, stosuje się szacowanie (np. pomiar objętości i gęstości), a następnie weryfikuje dane."
-                },
-                {
-                    category: "Uzgodnienie sald",
-                    illustration: "balance",
-                    question: "Klient otrzymał wezwanie do potwierdzenia salda na 15 000 zł, ale w swoich księgach widzi tylko 12 000 zł. Co powinien zrobić?",
-                    options: [
-                        "Zignorować pismo, bo termin minie sam",
-                        "Wskazać niezgodność i przesłać specyfikację transakcji wyjaśniającą różnicę",
-                        "Zaksięgować automatycznie 15 000 zł bez sprawdzania faktur",
-                        "Wystawić arkusz spisu z natury na kwotę 3 000 zł"
-                    ],
-                    correct: 1,
-                    explanation: "W razie rozbieżności kontrahent nie potwierdza salda bez zastrzeżeń, lecz opisuje powód różnicy i dołącza zestawienie dokumentów."
-                },
-                {
-                    category: "Weryfikacja",
-                    illustration: "documents",
-                    question: "Który z poniższych składników najtrafniej przypisać do weryfikacji dokumentów?",
-                    options: [
-                        "Gotówka w kasie podręcznej",
-                        "Należności sporne i wątpliwe oraz grunty",
-                        "Towary handlowe na paletach",
-                        "Opakowania zwrotne w magazynie"
-                    ],
-                    correct: 1,
-                    explanation: "Grunty, należności sporne i wątpliwe czy zobowiązania publicznoprawne bada się metodą weryfikacji dokumentów."
-                },
-                {
-                    category: "Spis z natury",
-                    question: "Podczas spisu z natury zespół zauważył kartony z zamokniętym towarem. Co należy zrobić na arkuszu spisowym?",
-                    options: [
-                        "Wpisać ilość i zaznaczyć w uwagach uszkodzenie lub obniżoną przydatność",
-                        "Wyrzucić kartony przed końcem spisu bez wpisu",
-                        "Pominąć je, bo nie są pełnowartościowe",
-                        "Zaliczyć je na konto uzgodnienia sald"
-                    ],
-                    correct: 0,
-                    explanation: "Spis z natury służy także ocenie jakości i przydatności – uszkodzenia odnotowuje się, aby później prawidłowo je wycenić lub rozliczyć."
-                },
-                {
-                    category: "Sytuacja",
+                    category: "Metody",
                     illustration: "warehouse",
-                    question: "W systemie magazynowym widnieje 240 szt. śrub M8, a po przeliczeniu na regale jest 232 szt. Jaką różnicę stwierdzono?",
+                    question: "Zespół spisowy liczy kartony na regałach. Czego nie wolno pominąć przed rozpoczęciem spisu z natury?",
+                    options: [
+                        "Zmiany koloru długopisu",
+                        "Ustawienia muzyki na hali",
+                        "Obecności i oświadczenia osoby materialnie odpowiedzialnej",
+                        "Wysłania faktury do banku"
+                    ],
+                    correct: 2,
+                    explanation: "Spis z natury odbywa się w obecności osoby materialnie odpowiedzialnej, która składa oświadczenia przed i po spisie."
+                },
+                {
+                    category: "Metody",
+                    illustration: "balance",
+                    question: "Na rachunku bankowym firmy jest 84 500 zł. Jaką metodę należy zastosować?",
+                    options: [
+                        "Liczenie banknotów na regale",
+                        "Porównanie z cennikiem hurtowni",
+                        "Kompensatę z zapasami",
+                        "Uzgodnienie sald z bankiem"
+                    ],
+                    correct: 3,
+                    explanation: "Środki zgromadzone na rachunkach bankowych inwentaryzuje się drogą potwierdzenia (uzgodnienia) sald."
+                },
+                {
+                    category: "Metody",
+                    illustration: "documents",
+                    question: "Firma posiada licencję na program magazynowy. Jak najlepiej ją zinwentaryzować?",
+                    options: [
+                        "Przez weryfikację dokumentów (umowy, faktury i zapisów księgowych)",
+                        "Przez zważenie płyty instalacyjnej",
+                        "Przez wysłanie potwierdzenia salda do magazyniera",
+                        "Przez spis z natury na rampie"
+                    ],
+                    correct: 0,
+                    explanation: "Wartości niematerialne i prawne (np. licencje) sprawdza się przez porównanie danych księgowych z dokumentami."
+                },
+                {
+                    category: "Etapy i organizacja",
+                    question: "Co należy do pierwszego etapu – przygotowania inwentaryzacji?",
+                    options: [
+                        "Księgowanie różnic na koniec roku",
+                        "Wysłanie wezwań do zapłaty",
+                        "Zarządzenie kierownika, powołanie komisji oraz harmonogram i szkolenie",
+                        "Podpisanie protokołu kompensaty po spisie"
+                    ],
+                    correct: 2,
+                    explanation: "Etap 1 obejmuje m.in. wydanie zarządzenia, powołanie komisji i zespołów spisowych, harmonogram oraz instruktaż."
+                },
+                {
+                    category: "Etapy i organizacja",
+                    illustration: "warehouse",
+                    question: "Jak przygotować magazyn przed spisem z natury?",
+                    options: [
+                        "Wydać zamówienia bez dokumentów WZ",
+                        "Zamazać numery na arkuszach",
+                        "Wymieszać towary z różnych regałów",
+                        "Uporządkować towar, opisać miejsca i wstrzymać nieudokumentowane ruchy"
+                    ],
+                    correct: 3,
+                    explanation: "Porządek na polu spisowym i kontrola dokumentów przychodowo-rozchodowych ułatwiają dokładne policzenie zapasów."
+                },
+                {
+                    category: "Dokumentacja",
+                    illustration: "balance",
+                    question: "Kontrahent dostał prośbę o potwierdzenie salda na 15 000 zł, ale u siebie widzi 12 000 zł. Co powinien zrobić?",
+                    options: [
+                        "Zgłosić niezgodność i podać zestawienie transakcji wyjaśniających różnicę",
+                        "Wyrzucić pismo do kosza",
+                        "Wpisać automatycznie 15 000 zł bez sprawdzania",
+                        "Wystawić arkusz spisu z natury"
+                    ],
+                    correct: 0,
+                    explanation: "W razie różnic kontrahent nie potwierdza salda bez zastrzeżeń, tylko opisuje powód niezgodności."
+                },
+                {
+                    category: "Dokumentacja",
+                    illustration: "documents",
+                    question: "Jaki dokument służy do sprawdzenia poprawności pracy zespołu spisowego?",
+                    options: [
+                        "Potwierdzenie salda odcinka A",
+                        "Sprawozdanie z kontroli spisu z natury",
+                        "Karta gwarancyjna",
+                        "Lista obecności kierowców"
+                    ],
+                    correct: 1,
+                    explanation: "Wyniki sprawdzenia pracy zespołu spisowego wpisuje się w sprawozdanie z kontroli spisu z natury."
+                },
+                {
+                    category: "Dokumentacja",
+                    question: "Który dokument podsumowuje cały przebieg inwentaryzacji i zawiera wnioski co do różnic?",
+                    options: [
+                        "Dowód PZ",
+                        "Polecenie wyjazdu",
+                        "Harmonogram dostaw",
+                        "Protokół komisji inwentaryzacyjnej"
+                    ],
+                    correct: 3,
+                    explanation: "Protokół komisji inwentaryzacyjnej to końcowy dokument podsumowujący przebieg i wnioski o rozliczenie różnic."
+                },
+                {
+                    category: "Metody",
+                    illustration: "documents",
+                    question: "Które składniki majątku bada się metodą weryfikacji dokumentów?",
+                    options: [
+                        "Gotówkę w kasie",
+                        "Grunty oraz należności sporne i wątpliwe",
+                        "Towary na paletach",
+                        "Kartony i skrzynki w magazynie"
+                    ],
+                    correct: 1,
+                    explanation: "Grunty, należności sporne i wątpliwe czy zobowiązania publicznoprawne weryfikuje się na podstawie dokumentów."
+                },
+                {
+                    category: "Metody",
+                    question: "Dlaczego zobowiązania wobec urzędu skarbowego sprawdza się w dokumentach, a nie przez uzgodnienie sald?",
+                    options: [
+                        "Bo podatki liczy się na wadze",
+                        "Bo urząd nie ma ksiąg",
+                        "Bo podstawą są deklaracje, decyzje i potwierdzenia przelewów",
+                        "Bo nie podlegają kontroli"
+                    ],
+                    correct: 2,
+                    explanation: "Rozrachunki publicznoprawne weryfikuje się przez porównanie ewidencji z deklaracjami, decyzjami i przelewami."
+                },
+                {
+                    category: "Rodzaje i terminy",
+                    question: "Jaki rodzaj inwentaryzacji przeprowadza się przy zmianie magazyniera?",
+                    options: [
+                        "Szacunkową",
+                        "Cykliczną",
+                        "Kwartalną",
+                        "Zdawczo-odbiorczą"
+                    ],
+                    correct: 3,
+                    explanation: "Inwentaryzację zdawczo-odbiorczą stosuje się przy przekazywaniu odpowiedzialności za majątek innej osobie."
+                },
+                {
+                    category: "Rodzaje i terminy",
+                    question: "Po zalaniu lub pożarze magazynu należy przeprowadzić inwentaryzację:",
+                    options: [
+                        "Nadzwyczajną",
+                        "Cykliczną",
+                        "Roczną w kawiarni",
+                        "Co 4 lata"
+                    ],
+                    correct: 0,
+                    explanation: "Inwentaryzacja nadzwyczajna dotyczy zdarzeń losowych, takich jak pożar, zalanie czy kradzież."
+                },
+                {
+                    category: "Rodzaje i terminy",
+                    question: "Na czym polega inwentaryzacja ciągła?",
+                    options: [
+                        "Na braku liczenia przez cały rok",
+                        "Na sprawdzaniu różnych grup majątku w wyznaczonych terminach, aż objęty zostanie cały magazyn",
+                        "Na ważeniu wyłącznie ciężarówek",
+                        "Na potwierdzaniu tylko sald bankowych"
+                    ],
+                    correct: 1,
+                    explanation: "W inwentaryzacji ciągłej poszczególne składniki są sprawdzane w różnych terminach zgodnie z harmonogramem."
+                },
+                {
+                    category: "Rodzaje i terminy",
+                    question: "Jak często co do zasady inwentaryzuje się nieruchomości zaliczone do środków trwałych i inwestycji?",
+                    options: [
+                        "Co miesiąc",
+                        "Raz na kwartał",
+                        "Raz w ciągu 4 lat",
+                        "Tylko przy likwidacji firmy"
+                    ],
+                    correct: 2,
+                    explanation: "Dla nieruchomości zaliczonych do środków trwałych i inwestycji ustawa przewiduje termin raz na 4 lata (z wyjątkami)."
+                },
+                {
+                    category: "Różnice i kompensata",
+                    illustration: "warehouse",
+                    question: "W systemie jest 240 szt. śrub, a na regale policzono 232 szt. Co stwierdzono?",
                     options: [
                         "Nadwyżkę 8 szt.",
-                        "Niedobór 8 szt.",
                         "Kompensatę 232 szt.",
-                        "Brak różnicy"
+                        "Brak różnicy",
+                        "Niedobór 8 szt."
                     ],
-                    correct: 1,
-                    explanation: "Stan faktyczny (232) jest niższy od ewidencyjnego (240), więc wystąpił niedobór 8 sztuk."
+                    correct: 3,
+                    explanation: "Stan faktyczny (232) jest mniejszy od ewidencyjnego (240), więc wystąpił niedobór 8 sztuk."
                 },
                 {
-                    category: "Uzgodnienie sald",
-                    question: "W jakiej sytuacji stosuje się uzgodnienie sald dla powierzonego mienia?",
-                    options: [
-                        "Gdy własne opakowania lub materiały przechowuje u siebie kontrahent",
-                        "Gdy wózek widłowy stoi na placu manewrowym",
-                        "Gdy pracownik pobiera rękawice robocze z szafki",
-                        "Gdy księgowa sprawdza podatek VAT"
-                    ],
-                    correct: 0,
-                    explanation: "Powierzone innym podmiotom własne składniki aktywów potwierdza się w drodze uzgodnienia sald z przechowawcą."
-                },
-                {
-                    category: "Weryfikacja",
-                    question: "Dlaczego zobowiązania wobec urzędu skarbowego bada się weryfikacją, a nie potwierdzeniem salda?",
-                    options: [
-                        "Bo urząd nie wystawia deklaracji",
-                        "Bo podstawą są decyzje, deklaracje i przelewy w dokumentacji, a nie standardowe uzgodnienie jak z kontrahentem",
-                        "Bo zobowiązania publicznoprawne liczy się na wadze",
-                        "Bo nie podlegają one żadnej kontroli"
-                    ],
-                    correct: 1,
-                    explanation: "Rozrachunki publicznoprawne weryfikuje się przez porównanie ewidencji z deklaracjami, decyzjami i potwierdzeniami zapłaty."
-                },
-                {
-                    category: "Spis z natury",
-                    question: "Który zestaw składników podlega w typowym przedsiębiorstwie spisowi z natury?",
-                    options: [
-                        "Gotówka w kasie, weksle/papiery wartościowe w formie materialnej, zapasy",
-                        "Środki na rachunku bankowym, licencje, grunty",
-                        "Należności sporne, zobowiązania podatkowe, wartości niematerialne",
-                        "Wyłącznie pożyczki udzielone bankom"
-                    ],
-                    correct: 0,
-                    explanation: "Spis z natury obejmuje m.in. gotówkę w kasie, materialne papiery wartościowe, materiały, towary i środki trwałe."
-                },
-                {
-                    category: "Sytuacja",
-                    illustration: "documents",
-                    question: "W magazynie brakuje 10 szt. artykułu X, ale jednocześnie jest nadwyżka 10 szt. bardzo podobnego artykułu Y u tego samego magazyniera. Co może mieć zastosowanie?",
-                    options: [
-                        "Kompensata (po wyjaśnieniu przyczyn i spełnieniu warunków)",
-                        "Automatyczne umorzenie bez protokołu",
-                        "Uzgodnienie sald z dostawcą",
-                        "Zmiana metody na szacunkową"
-                    ],
-                    correct: 0,
-                    explanation: "Kompensata polega na rozliczeniu niedoboru nadwyżką – dotyczy m.in. tej samej osoby odpowiedzialnej i podobnych składników."
-                },
-                {
-                    category: "Uzgodnienie sald",
-                    question: "Kto w typowej transakcji sprzedaży na odroczony termin płatności inicjuje potwierdzenie salda należności?",
-                    options: [
-                        "Sprzedawca (wierzyciel), któremu przysługuje zapłata",
-                        "Firma kurierska dostarczająca paczkę",
-                        "Zespół spisowy z magazynu wyrobów gotowych",
-                        "Urząd celny"
-                    ],
-                    correct: 0,
-                    explanation: "W praktyce to wierzyciel wysyła prośbę o potwierdzenie salda należności, aby kontrahent potwierdził lub zakwestionował kwotę."
-                },
-                {
-                    category: "Sytuacja",
+                    category: "Różnice i kompensata",
                     illustration: "silo",
-                    question: "Po ulewie w magazynie stwierdzono niedobór 50 worków nawozu, które uległy rozpuszczeniu. Jak zakwalifikować ten niedobór na etapie wyjaśniania?",
+                    question: "Po ulewie rozpuściło się 50 worków nawozu. Jak wstępnie nazwać ten niedobór?",
                     options: [
                         "Niedobór niezawiniony (zdarzenie losowe)",
                         "Nadwyżka ewidencyjna",
-                        "Błąd w uzgodnieniu salda bankowego",
+                        "Błąd w saldzie banku",
                         "Wartość niematerialna"
                     ],
                     correct: 0,
-                    explanation: "Straty wynikające ze zdarzeń losowych (np. zalania, pożaru) zalicza się do niedoborów niezawinionych – po udokumentowaniu okoliczności."
+                    explanation: "Straty powstałe wskutek zdarzeń losowych (np. zalania) zalicza się do niedoborów niezawinionych."
                 },
                 {
-                    category: "Spis z natury",
-                    question: "Co najlepiej zrobić przed rozpoczęciem spisu z natury na wydzielonym polu spisowym?",
+                    category: "Różnice i kompensata",
+                    illustration: "documents",
+                    question: "Brakuje 10 szt. artykułu X, ale jest nadwyżka 10 szt. bardzo podobnego artykułu Y u tego samego pracownika. Co można rozważyć?",
                     options: [
-                        "Uporządkować towar, opisać lokalizacje i wstrzymać nieudokumentowane ruchy magazynowe",
-                        "Wydać z magazynu wszystkie zaległe zamówienia bez dokumentów WZ",
-                        "Usunąć numery z arkuszy spisowych",
-                        "Połączyć dwa różne magazyny w jeden arkusz bez adnotacji"
+                        "Wyrzucenie arkusza bez wpisu",
+                        "Kompensatę (po wyjaśnieniu przyczyn i spełnieniu warunków)",
+                        "Uzgodnienie salda z bankiem",
+                        "Zmianę metody na szacunkową"
                     ],
-                    correct: 0,
-                    explanation: "Przygotowanie pola spisowego i kontrola dokumentów przychodowo-rozchodowych minimalizują pomyłki podczas liczenia."
+                    correct: 1,
+                    explanation: "Kompensata polega na potrąceniu niedoboru nadwyżką – m.in. u tej samej osoby i dla podobnych składników."
                 },
                 {
-                    category: "Weryfikacja",
-                    question: "Środek trwały znajduje się w trudno dostępnym miejscu (np. element instalacji pod ziemią). Jaka metoda jest tu najbardziej praktyczna?",
-                    options: [
-                        "Weryfikacja dokumentów (porównanie ewidencji z dokumentacją techniczną i księgową)",
-                        "Codzienne ważenie na wadze paletowej",
-                        "Potwierdzenie salda u sąsiada",
-                        "Brak ujęcia w inwentaryzacji"
-                    ],
-                    correct: 0,
-                    explanation: "Gdy dostęp do środka trwałego jest znacznie utrudniony, stosuje się porównanie danych księgowych z odpowiednimi dokumentami."
-                },
-                {
-                    category: "Sytuacja",
-                    illustration: "warehouse",
-                    question: "Podczas kontroli wyrywkowej po spisie zespół kontrolny stwierdził, że na regale nr 4 wpisano 60 szt., a faktycznie jest 48 szt. Jaki dokument podsumuje tę kontrolę?",
-                    options: [
-                        "Sprawozdanie z kontroli spisu z natury",
-                        "Potwierdzenie salda odcinka A",
-                        "Polisa ubezpieczeniowa",
-                        "Harmonogram dostaw"
-                    ],
-                    correct: 0,
-                    explanation: "Poprawność pracy zespołu spisowego dokumentuje się w sprawozdaniu z kontroli spisu z natury."
-                },
-                {
-                    category: "Uzgodnienie sald",
-                    question: "Który dokument służy do pisemnego potwierdzenia rozrachunków z kontrahentem?",
-                    options: [
-                        "Potwierdzenie salda (zazwyczaj dwuczęściowe – odcinki A i B)",
-                        "Karta gwarancyjna produktu",
-                        "Lista obecności na zmianie",
-                        "Polecenie wyjazdu służbowego"
-                    ],
-                    correct: 0,
-                    explanation: "Potwierdzenie salda zawiera część wysyłaną oraz zwrotną (odcinki A i B), na której kontrahent potwierdza zgodność lub podaje różnice."
-                },
-                {
-                    category: "Spis z natury",
-                    question: "W jakim celu na końcu arkusza spisu z natury widnieją podpisy członków zespołu spisowego i osoby materialnie odpowiedzialnej?",
-                    options: [
-                        "Dla potwierdzenia rzetelności spisu i zamknięcia arkusza",
-                        "Wyłącznie jako ozdoba graficzna",
-                        "Aby zastąpić zarządzenie kierownika",
-                        "Aby pominąć wycenę pozycji"
-                    ],
-                    correct: 0,
-                    explanation: "Podpisy potwierdzają prawidłowość przeprowadzenia spisu oraz pozwalają formalnie zgłosić ewentualne zastrzeżenia."
-                },
-                {
-                    category: "Sytuacja",
+                    category: "Etapy i organizacja",
                     illustration: "silo",
-                    question: "Po zakończeniu spisu z natury i uzgodnień księgowa porównuje stany z ewidencją. Co jest kolejnym krokiem przed księgowaniem korekt?",
+                    question: "Po porównaniu stanów z ewidencją księgowa wykryła różnicę. Co należy zrobić przed zaksięgowaniem korekty?",
                     options: [
-                        "Ustalenie różnic, wyjaśnienie ich przyczyn i zaproponowanie sposobu rozliczenia",
-                        "Natychmiastowe skasowanie kartotek magazynowych",
-                        "Ponowne wysłanie tych samych arkuszy bez wyceny",
-                        "Zakończenie pracy bez protokołu"
+                        "Skasować kartoteki magazynowe",
+                        "Zignorować różnicę",
+                        "Wycenić różnicę, wyjaśnić jej przyczynę i zaproponować sposób rozliczenia",
+                        "Zamknąć magazyn na stałe"
                     ],
-                    correct: 0,
-                    explanation: "Różnice trzeba najpierw wycenić, wyjaśnić ich przyczyny (np. błędy PZ/WZ, ubytki, kradzież) i dopiero wtedy rozliczyć w księgach."
+                    correct: 2,
+                    explanation: "Różnice inwentaryzacyjne trzeba najpierw wycenić, wyjaśnić ich przyczyny i dopiero potem rozliczyć w księgach."
+                },
+                {
+                    category: "Pojęcia i cele",
+                    question: "Czym jest inwentarz w rachunkowości?",
+                    options: [
+                        "Listą numerów rejestracyjnych aut",
+                        "Instrukcją obsługi wózka",
+                        "Rodzajem nadwyżki towaru",
+                        "Wykazem aktywów i pasywów potwierdzonym inwentaryzacją (np. przy zakładaniu pełnej księgowości)"
+                    ],
+                    correct: 3,
+                    explanation: "Inwentarz to zestawienie aktywów i pasywów sporządzane i potwierdzane inwentaryzacją."
                 }
             ];
 
@@ -1239,37 +1239,61 @@
 
             function prepareQuizQuestions(shouldShuffle) {
                 var list = shouldShuffle ? shuffleArray(baseQuizData) : baseQuizData.slice();
-                return list.map(function (item) {
+                var prepared = [];
+                var prevCorrect = -1;
+                var streak = 0;
+
+                for (var idx = 0; idx < list.length; idx++) {
+                    var item = list[idx];
                     if (!shouldShuffle) {
-                        return {
+                        prepared.push({
                             category: item.category,
                             illustration: item.illustration,
                             question: item.question,
                             options: item.options.slice(),
                             correct: item.correct,
                             explanation: item.explanation
-                        };
+                        });
+                        continue;
                     }
+
                     var indexed = item.options.map(function (opt, i) {
                         return { text: opt, isCorrect: i === item.correct };
                     });
-                    var shuffledOpts = shuffleArray(indexed);
+
+                    var shuffledOpts = null;
                     var newCorrect = 0;
-                    var texts = shuffledOpts.map(function (o, i) {
-                        if (o.isCorrect) {
-                            newCorrect = i;
+                    for (var attempt = 0; attempt < 12; attempt++) {
+                        var candidate = shuffleArray(indexed);
+                        var candidateCorrect = 0;
+                        for (var k = 0; k < candidate.length; k++) {
+                            if (candidate[k].isCorrect) {
+                                candidateCorrect = k;
+                                break;
+                            }
                         }
-                        return o.text;
-                    });
-                    return {
+                        var nextStreak = (candidateCorrect === prevCorrect) ? (streak + 1) : 1;
+                        shuffledOpts = candidate;
+                        newCorrect = candidateCorrect;
+                        if (nextStreak <= 2) {
+                            break;
+                        }
+                    }
+
+                    streak = (newCorrect === prevCorrect) ? (streak + 1) : 1;
+                    prevCorrect = newCorrect;
+
+                    prepared.push({
                         category: item.category,
                         illustration: item.illustration,
                         question: item.question,
-                        options: texts,
+                        options: shuffledOpts.map(function (o) { return o.text; }),
                         correct: newCorrect,
                         explanation: item.explanation
-                    };
-                });
+                    });
+                }
+
+                return prepared;
             }
 
             function updateLiveScore() {
@@ -1425,7 +1449,7 @@
                 if (timeExpired) {
                     resultSubtitle.textContent = "Czas minął (08:00). Oto podsumowanie Twoich odpowiedzi.";
                 } else {
-                    resultSubtitle.textContent = "Ukończyłeś quiz z metod inwentaryzacji (1. klasa SPL.01).";
+                    resultSubtitle.textContent = "Ukończyłeś Quiz: Inwentaryzacja (1. klasa SPL.01).";
                 }
 
                 resultBadge.className = "result-badge";
