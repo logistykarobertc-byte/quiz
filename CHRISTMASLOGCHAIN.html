@@ -1,873 +1,431 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Świąteczny Łańcuch Logistyczny — Plansza 40 Zadań</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600;700&display=swap');
+const questions = [
+            // === 1. OBSŁUGA KLIENTA (etapy 1–6) ===
+            {
+                type: "abcd",
+                category: "Obsługa klienta · SLA i reklamacje",
+                question: "Klient zgłasza brak 2 kartonów z zamówionej partii prezentów. Jaki jest pierwszy prawidłowy krok w obsłudze klienta?",
+                hint: "Potwierdzenie zgłoszenia i weryfikacja dokumentacji wydania.",
+                options: [
+                    "Rejestracja reklamacji, weryfikacja WZ/protokołu i podanie klientowi numeru sprawy",
+                    "Odmowa kontaktu do czasu zakończenia okresu świątecznego",
+                    "Wystawienie korekty bez sprawdzenia stanu magazynowego",
+                    "Odesłanie klienta do przewoźnika bez notatki w CRM/ERP"
+                ],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "erp_fill",
+                category: "Obsługa klienta · KPI (OTIF)",
+                question: "W grudniu zrealizowano 400 zamówień klientów, z czego 380 dotarło na czas i bez braków. Oblicz wskaźnik OTIF w procentach.",
+                hint: "(380 / 400) × 100.",
+                fields: [{ id: "otif_ok", label: "OTIF (% — tylko liczba):", expected: "95" }],
+                points: 20
+            },
+            {
+                type: "abcd",
+                category: "Obsługa klienta · Poziom obsługi",
+                question: "Który wskaźnik najlepiej opisuje dostępność towaru „od ręki” w momencie złożenia zamówienia przez klienta?",
+                hint: "Chodzi o gotowość do wysyłki z zapasu.",
+                options: ["Fill Rate (wskaźnik realizacji zamówień)", "Tare Weight", "Demurrage", "Cross-docking"],
+                answer: 0,
+                points: 15
+            },
+            {
+                type: "abcd",
+                category: "Obsługa klienta · Komunikacja",
+                question: "Z powodu korków na trasie dostawa opóźni się o 3 godziny. Co należy zrobić w pierwszej kolejności?",
+                hint: "Proaktywna informacja ogranicza koszty kar i reklamacji.",
+                options: [
+                    "Poinformować klienta z wyprzedzeniem i uzgodnić nowe okno czasowe",
+                    "Poczekać aż kierowca dojedzie i wyjaśnić sytuację na bramie",
+                    "Anulować zamówienie w systemie bez zgody klienta",
+                    "Zmienić status na „doręczono” dla statystyk"
+                ],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "abcd",
+                category: "Obsługa klienta · Zwroty",
+                question: "Jak nazywa się proces obsługi zwrotów konsumenckich, reklamacji i opakowań zwrotnych?",
+                hint: "Logistyka w przeciwnym kierunku niż dostawa.",
+                options: ["Reverse logistics (logistyka zwrotów)", "Milk-run", "Just-in-sequence", "Cabotage"],
+                answer: 0,
+                points: 15
+            },
+            {
+                type: "match",
+                category: "Obsługa klienta · Pojęcia",
+                question: "Połącz pojęcia obsługi klienta z ich znaczeniem:",
+                hint: "Dopasuj skrót lub termin do funkcji.",
+                pairs: [
+                    { left: "Lead time", right: "Czas od zamówienia do dostawy" },
+                    { left: "SLA", right: "Uzgodniony poziom świadczenia usług" },
+                    { left: "Backorder", right: "Zaległe zamówienie oczekujące na towar" },
+                    { left: "POD", right: "Potwierdzenie odbioru dostawy" }
+                ],
+                points: 20
+            },
 
-        :root {
-            --xmas-red: #d42426;
-            --xmas-green: #165b33;
-            --xmas-gold: #f8b229;
-            --snow-white: #f8f9fa;
-            --night-sky: #0b1a2a;
-        }
+            // === 2. MAGAZYNOWANIE: składowanie, urządzenia, palety, WMS, WZ/PZ/MM/RW/PW, kompletacja (etapy 7–20) ===
+            {
+                type: "visual",
+                category: "Magazynowanie · Dokumenty WMS",
+                question: "Rozpoznaj dokument przyjęcia towaru od dostawcy zewnętrznego:",
+                hint: "Przyjęcie Zewnętrzne.",
+                visualHTML: photoCard("pz.webp", "Dokument PZ"),
+                options: ["PZ", "WZ", "MM", "RW", "PW"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie · Dokumenty WMS",
+                question: "Jaki dokument magazynowy potwierdza wydanie towaru na zewnątrz dla odbiorcy?",
+                hint: "Wydanie Zewnętrzne.",
+                visualHTML: photoCard("wz.webp", "Dokument WZ"),
+                options: ["PZ", "WZ", "MM", "RW", "PW"],
+                answer: 1,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie · Dokumenty WMS",
+                question: "Który dokument stosuje się przy przesunięciu zapasów między dwoma magazynami tej samej firmy?",
+                hint: "Przesunięcie Międzymagazynowe.",
+                visualHTML: photoCard("mm.jpeg", "Dokument MM"),
+                options: ["PZ", "WZ", "MM", "RW", "PW"],
+                answer: 2,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie · Dokumenty WMS",
+                question: "Jaki dokument rejestruje wewnętrzne pobranie materiałów (np. na potrzeby utrzymania ruchu)?",
+                hint: "Rozchód Wewnętrzny.",
+                visualHTML: photoCard("rw.webp", "Dokument RW"),
+                options: ["PZ", "WZ", "MM", "RW", "PW"],
+                answer: 3,
+                points: 10
+            },
+            {
+                type: "erp_fill",
+                category: "Magazynowanie · Dokument PW",
+                question: "Dział produkcji przekazał 500 szt. gotowych zestawów (SKU: ZAB-05) do magazynu. Jaki jest skrót dokumentu przyjęcia wyrobu gotowego?",
+                hint: "Przyjęcie Wewnętrzne.",
+                fields: [{ id: "pw_doc", label: "Dokument (PZ/WZ/MM/RW/PW):", expected: "PW" }],
+                points: 15
+            },
+            {
+                type: "match",
+                category: "Magazynowanie · Komplet dokumentów",
+                question: "Połącz skróty dokumentów magazynowych z ich operacją:",
+                hint: "Zwróć uwagę na kierunek przepływu.",
+                pairs: [
+                    { left: "PZ", right: "Przyjęcie zewnętrzne od dostawcy" },
+                    { left: "WZ", right: "Wydanie zewnętrzne do klienta" },
+                    { left: "MM", right: "Przesunięcie międzymagazynowe" },
+                    { left: "RW", right: "Rozchód wewnętrzny" },
+                    { left: "PW", right: "Przyjęcie wewnętrzne (np. z produkcji)" }
+                ],
+                points: 25
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie · Palety",
+                question: "Zidentyfikuj standardową paletę wymienną widoczną na zdjęciu:",
+                hint: "Wymiary 1200 × 800 mm.",
+                visualHTML: photoCard("paleta euro.jpeg", "Paleta EUR"),
+                options: ["Paleta EUR", "Skrzyniopaleta", "Paleta z nadstawkami", "Paleta plastikowa"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie · Palety",
+                question: "Jaki element zwiększa wysokość ładunku na palecie bez trwałego sklejania kartonów?",
+                hint: "Składane ramy na zawiasach.",
+                visualHTML: photoCard("nadstawki.png", "Paleta z nadstawkami"),
+                options: ["Nadstawki paletowe", "Folia stretch", "Kątowniki", "Płozy"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie · Składowanie",
+                question: "Rozpoznaj jednostkę ładunkową widoczną na zdjęciu:",
+                hint: "Sztywny pojemnik z podstawą paletową.",
+                visualHTML: photoCard("skrzyniopaleta.webp", "Skrzyniopaleta"),
+                options: ["Paleta EUR", "Skrzyniopaleta", "Paleta ażurowa", "Wózek platformowy"],
+                answer: 1,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie · Składowanie",
+                question: "Jaki rodzaj palety przedstawia zdjęcie?",
+                hint: "Tworzywo sztuczne odporne na wilgoć.",
+                visualHTML: photoCard("plastikowa.jpeg", "Paleta plastikowa"),
+                options: ["Paleta plastikowa", "Paleta EUR", "Nadstawka", "Kontener lotniczy"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "abcd",
+                category: "Magazynowanie · Metody rotacji",
+                question: "Dla artykułów spożywczych z krótkim terminem przydatności w WMS stosuje się przede wszystkim:",
+                hint: "First Expired, First Out.",
+                options: ["FEFO", "LIFO", "HIFO", "Losowe wydanie"],
+                answer: 0,
+                points: 15
+            },
+            {
+                type: "abcd",
+                category: "Magazynowanie · System WMS",
+                question: "Co jest głównym zadaniem systemu WMS (Warehouse Management System)?",
+                hint: "Sterowanie procesami wewnątrz magazynu.",
+                options: [
+                    "Zarządzanie lokalizacjami, przyjęciami, kompletacją i wydaniami w magazynie",
+                    "Obsługa księgowości podatkowej i płac",
+                    "Projektowanie karoserii pojazdów",
+                    "Wystawianie polis OC przewoźnika"
+                ],
+                answer: 0,
+                points: 15
+            },
+            {
+                type: "abcd",
+                category: "Magazynowanie · Kompletacja",
+                question: "W kompletacji „po fali / partiami” (batch picking) magazynier:",
+                hint: "Jednym przejazdem zbiera towar dla kilku zamówień.",
+                options: [
+                    "Pobiera pozycje dla wielu zamówień naraz, a potem je sortuje/rozdziela",
+                    "Realizuje wyłącznie jedno zamówienie na zmianę",
+                    "Pomija skanowanie kodów kreskowych",
+                    "Wydaje towar bez dokumentu WZ"
+                ],
+                answer: 0,
+                points: 15
+            },
+            {
+                type: "abcd",
+                category: "Magazynowanie · Składowanie",
+                question: "Jak nazywa się operacja przeładunku bezpośredniego z dostawy na wysyłkę bez odkładania na regał?",
+                hint: "Skraca czas pobytu towaru w magazynie.",
+                options: ["Cross-docking", "Inwentaryzacja ciągła", "Paletyzacja ręczna", "Konsolidacja celna"],
+                answer: 0,
+                points: 15
+            },
 
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(to bottom, var(--night-sky), #1a3a52);
-            color: var(--snow-white);
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-        }
+            // === 3. TRANSPORT WEWNĘTRZNY: wózki, etykiety, kolektory, skanery (etapy 21–30) ===
+            {
+                type: "visual",
+                category: "Transport wewnętrzny · Wózki",
+                question: "Rozpoznaj urządzenie do krótkiego transportu poziomego palet:",
+                hint: "Ręczny wózek unoszący.",
+                visualHTML: photoCard("paleciak.jpeg", "Wózek paletowy ręczny"),
+                options: ["Wózek paletowy ręczny (paleciak)", "Reach truck", "Wózek systemowy VNA", "Naczepa kurtynowa"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Transport wewnętrzny · Wózki",
+                question: "Jaki wózek wysokiego składowania widnieje na zdjęciu?",
+                hint: "Wysuwany maszt / karetka widłowa.",
+                visualHTML: photoCard("reach truck.jpeg", "Reach truck"),
+                options: ["Reach truck", "Paleciak", "Wózek platformowy", "Wózek wywrotka"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Transport wewnętrzny · Wózki",
+                question: "Zidentyfikuj wózek przeznaczony do pracy w bardzo wąskich korytarzach:",
+                hint: "Very Narrow Aisle.",
+                visualHTML: photoCard("wozek systemowy.webp", "Wózek systemowy VNA"),
+                options: ["Wózek systemowy VNA", "Wózek platformowy", "Paleta EUR", "Dokument MM"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Transport wewnętrzny · Wózki",
+                question: "Do czego najlepiej nadaje się urządzenie widoczne na zdjęciu?",
+                hint: "Niska platforma do drobnicy i paczek.",
+                visualHTML: photoCard("platformowy.webp", "Wózek platformowy"),
+                options: [
+                    "Transport drobnicy i pojemników na krótkich dystansach",
+                    "Składowanie na wysokości 14 m",
+                    "Przewóz materiałów sypkich w wywrocie",
+                    "Odprawa celna"
+                ],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Transport wewnętrzny · Auto-ID",
+                question: "Jakie urządzenie mobilne widnieje na zdjęciu?",
+                hint: "Wykorzystywane w WMS do potwierdzania operacji.",
+                visualHTML: photoCard("kolektor.webp", "Kolektor danych"),
+                options: ["Kolektor danych (terminal mobilny)", "Waga najazdowa", "Foliowarka", "Drukarka fiskalna"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Transport wewnętrzny · Auto-ID",
+                question: "Rozpoznaj sprzęt do odczytu kodów kreskowych/2D:",
+                hint: "Stanowisko pakowania lub kompletacji.",
+                visualHTML: photoCard("scaner 1.webp", "Skaner kodów"),
+                options: ["Skaner kodów", "Wózek VNA", "Skrzyniopaleta", "List przewozowy"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Transport wewnętrzny · Etykiety",
+                question: "Do czego służy standard przedstawiony na etykiecie?",
+                hint: "Globalna identyfikacja jednostek logistycznych i towarów.",
+                visualHTML: photoCard("GS1-1200x800.webp", "Etykieta GS1"),
+                options: ["Identyfikacja GS1 / kody logistyczne", "Homologacja silnika", "Rejestr czasu pracy", "Polisa ubezpieczeniowa"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Transport wewnętrzny · Etykiety",
+                question: "Co przedstawia oznaczenie widoczne na paczce?",
+                hint: "Etykieta wysyłkowa / manipulacyjna.",
+                visualHTML: photoCard("log label.webp", "Etykieta logistyczna"),
+                options: ["Etykieta logistyczna", "Karta gwarancyjna", "Faktura proforma", "Certyfikat ISO"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "abcd",
+                category: "Transport wewnętrzny · BHP",
+                question: "Co jest kluczowe przed wjazdem wózkiem widłowym do naczepy?",
+                hint: "Sprawdzenie nośności, hamulców i zabezpieczenia.",
+                options: [
+                    "Zablokowanie kół naczepy, sprawdzenie mostka najazdowego i nośności",
+                    "Wyłączenie świateł ostrzegawczych",
+                    "Jazda z ładunkiem uniesionym na maks. wysokość",
+                    "Pominięcie oględzin podłogi naczepy"
+                ],
+                answer: 0,
+                points: 15
+            },
+            {
+                type: "abcd",
+                category: "Transport wewnętrzny · Etykiety",
+                question: "Dlaczego w strefie kompletacji stosuje się skanowanie lokalizacji (regału) oraz towaru?",
+                hint: "Eliminuje pomyłki „zły towar / złe miejsce”.",
+                options: [
+                    "Aby potwierdzić podwójnie poprawność pobrania (miejsce + SKU)",
+                    "Aby zwiększyć wagę przesyłki",
+                    "Aby skrócić czas ważności etykiety",
+                    "Tylko do celów księgowych"
+                ],
+                answer: 0,
+                points: 15
+            },
 
-        .snowflake {
-            position: fixed;
-            top: -10px;
-            color: #fff;
-            user-select: none;
-            z-index: 1;
-            animation: fall linear infinite;
-            pointer-events: none;
-        }
-        @keyframes fall {
-            to { transform: translateY(105vh); }
-        }
-
-        .bg-tree {
-            position: fixed;
-            bottom: 12px;
-            right: 12px;
-            width: 170px;
-            opacity: 0.28;
-            z-index: 0;
-            pointer-events: none;
-            border-radius: 12px;
-        }
-
-        .santa-banner {
-            position: relative;
-            width: 100%;
-            height: 86px;
-            background: linear-gradient(90deg, #0b1a2a, #1d3557, #0b1a2a);
-            border-bottom: 3px solid var(--xmas-gold);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 22px;
-            box-sizing: border-box;
-            z-index: 10;
-        }
-        .banner-left { display: flex; align-items: center; gap: 12px; }
-        .banner-left img {
-            height: 60px;
-            width: 92px;
-            object-fit: cover;
-            border-radius: 10px;
-            border: 2px solid var(--xmas-gold);
-            background: #fff;
-        }
-        .banner-title {
-            font-family: 'Mountains of Christmas', cursive;
-            font-size: 2.1rem;
-            color: var(--xmas-gold);
-            text-shadow: 2px 2px 6px rgba(0,0,0,0.85);
-        }
-        .progress-pill {
-            background: rgba(11, 26, 42, 0.9);
-            border: 1px solid var(--xmas-gold);
-            color: var(--xmas-gold);
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 0.95rem;
-        }
-
-        .app-shell {
-            position: relative;
-            z-index: 10;
-            max-width: 1360px;
-            margin: 18px auto 36px;
-            padding: 0 16px;
-            display: grid;
-            grid-template-columns: 1.05fr 1fr;
-            gap: 20px;
-            align-items: start;
-        }
-        @media (max-width: 1060px) {
-            .app-shell { grid-template-columns: 1fr; }
-        }
-
-        .panel {
-            background: rgba(11, 26, 42, 0.92);
-            backdrop-filter: blur(8px);
-            border-radius: 18px;
-            border: 2px solid var(--xmas-gold);
-            padding: 22px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
-        }
-
-        .board-wrap {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 4 / 3;
-            border-radius: 14px;
-            overflow: hidden;
-            border: 3px solid var(--xmas-gold);
-            background: radial-gradient(circle at 50% 20%, #2a6f97, #0d2238);
-            box-shadow: inset 0 0 30px rgba(0,0,0,0.45);
-        }
-        .board-bg-img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.92;
-        }
-        .board-svg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-        }
-        .board-node {
-            position: absolute;
-            transform: translate(-50%, -50%);
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            font-size: 9.5px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #111;
-            background: rgba(255,255,255,0.94);
-            border: 2px solid #0b1a2a;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.45);
-            z-index: 2;
-        }
-        .board-node.done { background: #2ecc71; color: #fff; }
-        .board-node.current { background: var(--xmas-gold); transform: translate(-50%, -50%) scale(1.25); z-index: 3; }
-
-        .team-marker {
-            position: absolute;
-            transform: translate(-50%, -115%);
-            background: linear-gradient(135deg, #d42426, #8f1214);
-            color: #fff;
-            border: 2px solid var(--xmas-gold);
-            border-radius: 10px;
-            padding: 5px 10px;
-            font-size: 12px;
-            font-weight: 700;
-            white-space: nowrap;
-            box-shadow: 0 6px 16px rgba(0,0,0,0.6);
-            transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-                        top 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-            z-index: 10;
-            pointer-events: none;
-        }
-        .team-marker::after {
-            content: "";
-            position: absolute;
-            left: 50%;
-            bottom: -7px;
-            transform: translateX(-50%);
-            border-width: 7px 6px 0 6px;
-            border-style: solid;
-            border-color: var(--xmas-gold) transparent transparent transparent;
-        }
-
-        .board-legend { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; }
-        .legend-chip {
-            background: rgba(255,255,255,0.09);
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 8px;
-            padding: 4px 9px;
-        }
-        .legend-chip.active {
-            border-color: var(--xmas-gold);
-            background: rgba(248,178,41,0.22);
-            color: var(--xmas-gold);
-            font-weight: 700;
-        }
-
-        h2 { color: var(--xmas-gold); border-bottom: 1px solid rgba(255,255,255,0.18); padding-bottom: 8px; margin-top: 0; }
-
-        .teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin: 14px 0; }
-        .team-card {
-            background: rgba(255,255,255,0.09);
-            padding: 12px;
-            border-radius: 10px;
-            text-align: center;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: 0.2s;
-            font-size: 0.92rem;
-        }
-        .team-card:hover, .team-card.selected { border-color: var(--xmas-gold); background: rgba(248,178,41,0.2); }
-
-        .btn {
-            background: var(--xmas-red);
-            color: #fff;
-            border: none;
-            padding: 11px 20px;
-            font-size: 0.98rem;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 600;
-            margin: 4px;
-            transition: transform 0.15s, background 0.15s;
-        }
-        .btn:hover:not(:disabled) { transform: scale(1.03); background: #b01c1e; }
-        .btn-green { background: var(--xmas-green); }
-        .btn-green:hover:not(:disabled) { background: #0f4224; }
-        .btn-hint { background: #e67e22; padding: 8px 14px; font-size: 0.88rem; }
-        .btn-hint:disabled { background: #64748b; cursor: not-allowed; }
-
-        .elf-helper { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
-        .elf-helper img {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--xmas-gold);
-            background: #fff;
-        }
-        .hint-box {
-            background: rgba(230, 126, 34, 0.2);
-            border-left: 4px solid #e67e22;
-            padding: 9px 12px;
-            margin-top: 6px;
-            border-radius: 6px;
-            color: #fde68a;
-            font-size: 0.92rem;
-        }
-
-        .photo-card {
-            background: #fff;
-            padding: 10px;
-            border-radius: 12px;
-            text-align: center;
-            margin: 12px auto;
-            max-width: 440px;
-            border: 3px solid #cbd5e1;
-        }
-        .photo-card img {
-            width: 100%;
-            max-height: 240px;
-            object-fit: contain;
-            border-radius: 8px;
-            display: block;
-            margin: 0 auto;
-        }
-
-        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-        @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
-        .option-btn {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.3);
-            color: #fff;
-            padding: 12px;
-            border-radius: 10px;
-            cursor: pointer;
-            text-align: left;
-            font-size: 0.95rem;
-        }
-        .option-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
-        .option-btn.correct { background: var(--xmas-green) !important; border-color: #2ecc71; }
-        .option-btn.wrong { background: var(--xmas-red) !important; border-color: #e74c3c; }
-
-        .wms-form {
-            background: #e9ecef;
-            color: #212529;
-            padding: 16px;
-            border-radius: 10px;
-            border-top: 12px solid #0d6efd;
-            font-family: 'Courier New', monospace;
-        }
-        .wms-form input {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 8px;
-            margin: 4px 0 12px;
-            border: 1px solid #adb5bd;
-            border-radius: 5px;
-            font-size: 0.98rem;
-        }
-
-        .match-container { display: flex; gap: 14px; }
-        .match-col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-        .match-item {
-            background: rgba(255,255,255,0.14);
-            padding: 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            border: 2px solid transparent;
-            font-size: 0.9rem;
-        }
-        .match-item.active { border-color: var(--xmas-gold); background: rgba(248,178,41,0.28); }
-        .match-item.matched { background: var(--xmas-green); opacity: 0.78; pointer-events: none; }
-
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th, td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.18); text-align: left; }
-        th { background: var(--xmas-red); }
-
-        .stats-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-weight: 700; color: var(--xmas-gold); margin-bottom: 8px; }
-        .hidden { display: none; }
-    </style>
-</head>
-<body>
-    <img id="img-tree" alt="Choinka" class="bg-tree">
-
-    <div class="santa-banner">
-        <div class="banner-left">
-            <img id="img-sleigh" alt="Sanie Mikołaja">
-            <div class="banner-title">Świąteczny Łańcuch Logistyczny</div>
-        </div>
-        <div class="progress-pill" id="progress-pill">Pole: START (0 / 40)</div>
-    </div>
-
-    <div class="app-shell">
-        <div class="panel">
-            <h2>Plansza Logistyczna (40 etapów)</h2>
-            <div class="board-wrap" id="board-wrap">
-                <img id="img-board" alt="Plansza" class="board-bg-img">
-                <svg class="board-svg" viewBox="0 0 1000 750" preserveAspectRatio="none">
-                    <polyline id="board-path" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 14"/>
-                </svg>
-                <div class="team-marker" id="team-marker" style="left: 90%; top: 26%;">START</div>
-            </div>
-            <div class="board-legend" id="board-legend"></div>
-        </div>
-
-        <div class="panel">
-            <div id="screen-start">
-                <h2>Wybór drużyny (8 grup × 4 osoby)</h2>
-                <p>Rozwiążcie <b>40 zadań</b> z łańcucha dostaw (w tym 10 zaawansowanych z KPI, EOQ, Incoterms, ROP i OEE). Po każdym etapie kartka z nazwą drużyny przesunie się po planszy.</p>
-                <div class="teams-grid" id="teams-container"></div>
-                <div>
-                    <button class="btn btn-green" onclick="startQuiz()">Start gry 🚀</button>
-                    <button class="btn" onclick="showRanking()">Ranking 🏆</button>
-                </div>
-            </div>
-
-            <div id="screen-quiz" class="hidden">
-                <div class="stats-bar">
-                    <span id="current-team-display"></span>
-                    <span>Czas: <span id="time-elapsed">0</span>s | Pkt: <span id="current-score">0</span></span>
-                </div>
-                <h2 id="q-category"></h2>
-                <div id="q-content"></div>
-
-                <div class="elf-helper">
-                    <img id="img-elf" alt="Elf">
-                    <div style="flex:1;">
-                        <button class="btn btn-hint" id="hint-btn" onclick="useHint()">💡 Podpowiedź Elfa (-2 pkt)</button>
-                        <div id="hint-text" class="hint-box hidden"></div>
-                    </div>
-                </div>
-
-                <div id="q-interaction"></div>
-                <div id="feedback" style="margin-top:12px; font-weight:700; text-align:center;"></div>
-                <div style="text-align:right; margin-top:12px;">
-                    <button class="btn btn-green hidden" id="next-btn" onclick="nextQuestion()">Następne pole ➡️</button>
-                </div>
-            </div>
-
-            <div id="screen-end" class="hidden">
-                <h2>Meta osiągnięta! 🎁</h2>
-                <p style="font-size:1.15rem;">Drużyna <b id="end-team"></b> zdobyła <b id="end-score"></b> pkt w czasie <b id="end-time"></b> s.</p>
-                <p id="gs-status" style="color:#cbd5e1; font-size:0.9rem;"></p>
-                <button class="btn" onclick="showRanking()">Zobacz Ranking</button>
-                <button class="btn btn-green" onclick="location.reload()">Kolejna drużyna</button>
-            </div>
-
-            <div id="screen-ranking" class="hidden">
-                <h2>Ranking na żywo (Google Sheets) 🏆</h2>
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.88rem; color:#cbd5e1;">
-                    <span id="ranking-sync-status">Łączenie z arkuszem...</span>
-                    <button class="btn" style="padding:6px 12px; font-size:0.85rem;" onclick="fetchLiveRanking(true)">Odśwież teraz 🔄</button>
-                </div>
-                <table>
-                    <thead>
-                        <tr><th>#</th><th>Drużyna</th><th>Pkt</th><th>Czas</th></tr>
-                    </thead>
-                    <tbody id="ranking-body"></tbody>
-                </table>
-                <div style="margin-top:14px;">
-                    <button class="btn" onclick="backToStart()">Powrót</button>
-                    <button class="btn" style="background:#475569;" onclick="clearLocalRanking()">Wyczyść lokalny</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyaVsBvgQC7fjvIwzoG2dNS2ETaHstnGrHvXauPIL_L0n9aNN381dDhxuISK-QE7AB1/exec";
-
-        // Pliki leżą bezpośrednio w folderze quiz/ (obok CHRISTMASLOGCHAIN.html)
-        const IMG_BASE = "";
-        const imgUrl = (file) => IMG_BASE + encodeURI(file);
-
-        const svgFallback = (label) =>
-            "data:image/svg+xml;utf8," +
-            encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="180"><rect width="420" height="180" rx="12" fill="#e2e8f0"/><text x="210" y="96" font-size="18" font-family="sans-serif" fill="#0f172a" text-anchor="middle">${label}</text></svg>`);
-
-        const ASSETS = {
-            sleigh: imgUrl("s. claus 2.jpeg"),
-            tree: imgUrl("s. claus 3.jpeg"),
-            elf: imgUrl("elf 1.jpeg"),
-            board: svgFallback("Plansza 40 etapow")
-        };
-
-        const photoCard = (file, alt) =>
-            `<div class="photo-card"><img src="${imgUrl(file)}" alt="${alt}" loading="lazy" onerror="this.onerror=null;this.src='${svgFallback(alt)}';"></div>`;
-
-        const PHOTO_GFX = {
-            curtain: photoCard("kurtynowa.jpeg", "Naczepa kurtynowa"),
-            lowbed: photoCard("nikopodwoziowa.jpeg", "Naczepa niskopodwoziowa"),
-            tipper: photoCard("wywrotka.jpeg", "Naczepa wywrotka"),
-            palletJack: photoCard("paleciak.jpeg", "Wózek paletowy ręczny"),
-            platform: photoCard("platformowy.jpeg", "Wózek platformowy"),
-            reach: photoCard("reach truck.jpeg", "Reach truck"),
-            vna: photoCard("wozek systemowy.webp", "Wózek systemowy VNA"),
-            eur: photoCard("paleta euro.jpeg", "Paleta EUR"),
-            collar: photoCard("nadstawki.png", "Paleta z nadstawkami"),
-            plasticPallet: photoCard("plastikowa.webp", "Paleta plastikowa"),
-            palletBox: photoCard("skrzyniopaleta.webp", "Skrzyniopaleta"),
-            pz: photoCard("pz.webp", "Dokument PZ"),
-            wz: photoCard("wz.webp", "Dokument WZ"),
-            mm: photoCard("mm.jpeg", "Dokument MM"),
-            rw: photoCard("rw.webp", "Dokument RW"),
-            gs1: photoCard("GS1-1200x800.webp", "Etykieta GS1"),
-            collector: photoCard("kolektor.webp", "Kolektor danych"),
-            scanner: photoCard("scaner 1.webp", "Skaner kodów"),
-            logLabel: photoCard("log label.webp", "Etykieta logistyczna")
-        };
-
-        const teams = [
-            "Ekipa Renifera Rudolfa", "Szybkie Sanie Sp. z o.o.", "Elfy z Magazynu Głównego", "Śnieżny Łańcuch Dostaw",
-            "Biegun Północny Cargo", "Gwiazdkowi Logistycy", "Ekspres Laponia", "Mikołajowe Just-in-Time"
-        ];
-
-        const boardCoords = [
-            [90, 26], [92, 39], [90, 52], [86, 65], [80, 77], [75, 86], [72, 72], [74, 58], [77, 44], [78, 30],
-            [74, 17], [65, 13], [58, 24], [60, 39], [62, 54], [60, 69], [54, 82], [44, 87], [34, 84], [28, 73],
-            [32, 60], [42, 54], [44, 41], [36, 31], [25, 37], [20, 50], [23, 64], [18, 77], [12, 65], [13, 50],
-            [17, 36], [26, 26], [37, 22], [46, 15], [38, 12], [28, 14], [20, 17], [15, 22], [13, 29], [15, 18]
-        ];
-
-        const questions = [
-            { type:"visual", category:"Transport drogowy", question:"Rozpoznaj typ naczepy na zdjęciu:", hint:"Przesuwane boczne plandeki (firanka) i sztywny dach.", visualHTML:PHOTO_GFX.curtain, options:["Naczepa kurtynowa","Naczepa chłodnia","Naczepa cysterna","Naczepa niskopodwoziowa"], answer:0, points:10 },
-            { type:"visual", category:"Transport drogowy", question:"Do jakiego typu należy naczepa z najazdami?", hint:"Obniżony pokład do ładunków ponadgabarytowych.", visualHTML:PHOTO_GFX.lowbed, options:["Naczepa platformowa","Naczepa niskopodwoziowa","Naczepa wywrotka","Naczepa kontenerowa"], answer:1, points:10 },
-            { type:"visual", category:"Transport drogowy", question:"Jaką naczepę przedstawia zdjęcie?", hint:"Przystosowana do kiprowania materiałów sypkich.", visualHTML:PHOTO_GFX.tipper, options:["Naczepa wywrotka","Naczepa kłonicowa","Naczepa izoterma","Naczepa kurtynowa"], answer:0, points:10 },
-            { type:"visual", category:"Transport wewnętrzny", question:"Zidentyfikuj urządzenie magazynowe:", hint:"Ręczny wózek unoszący z pompą hydrauliczną.", visualHTML:PHOTO_GFX.palletJack, options:["Wózek paletowy ręczny (paleciak)","Reach truck","Wózek platformowy","Wózek VNA"], answer:0, points:10 },
-            { type:"visual", category:"Transport wewnętrzny", question:"Co przedstawia zdjęcie?", hint:"Płaska powierzchnia do drobnicy i kartonów.", visualHTML:PHOTO_GFX.platform, options:["Wózek VNA","Wózek platformowy","Paleciak","Wózek czołowy"], answer:1, points:10 },
-            { type:"visual", category:"Transport wewnętrzny", question:"Jaki to typ wózka wysokiego składowania?", hint:"Wysuwny maszt/karetka i podpory boczne.", visualHTML:PHOTO_GFX.reach, options:["Wózek platformowy","Wózek paletowy","Reach truck","Wózek jezdniowy podnośnikowy"], answer:2, points:10 },
-            { type:"visual", category:"Transport wewnętrzny", question:"Jak nazywa się wózek do bardzo wąskich korytarzy?", hint:"VNA = Very Narrow Aisle.", visualHTML:PHOTO_GFX.vna, options:["Paleciak","Reach truck","Wózek platformowy","Wózek systemowy VNA"], answer:3, points:10 },
-            { type:"visual", category:"Jednostki ładunkowe", question:"Rozpoznaj jednostkę ładunkową:", hint:"Standardowa paleta wymienna 1,2 × 0,8 × 0,144 m.", visualHTML:PHOTO_GFX.eur, options:["Paleta EUR","Paleta z nadstawkami","Skrzyniopaleta","Paleta ażurowa"], answer:0, points:10 },
-            { type:"visual", category:"Jednostki ładunkowe", question:"Co znajduje się na zdjęciu?", hint:"Paleta ze składanymi ramami na zawiasach.", visualHTML:PHOTO_GFX.collar, options:["Paleta EUR","Paleta z nadstawkami","Paleta ażurowa","Skrzyniopaleta"], answer:1, points:10 },
-            { type:"visual", category:"Jednostki ładunkowe", question:"Jaki to rodzaj palety?", hint:"Tworzywo sztuczne z otworami w górnym pokładzie.", visualHTML:PHOTO_GFX.plasticPallet, options:["Paleta plastikowa (ażurowa)","Paleta EUR","Skrzyniopaleta","Nadstawka"], answer:0, points:10 },
-            { type:"visual", category:"Jednostki ładunkowe", question:"Zidentyfikuj pojemnik na zdjęciu:", hint:"Sztywny pojemnik z tworzywa z podstawą paletową.", visualHTML:PHOTO_GFX.palletBox, options:["Paleta EUR","Paleta ażurowa","Skrzyniopaleta plastikowa","Nadstawka"], answer:2, points:10 },
-            { type:"visual", category:"Dokumenty WMS", question:"Jaki dokument przedstawia druk?", hint:"Przyjęcie materiałów od dostawcy zewnętrznego.", visualHTML:PHOTO_GFX.pz, options:["PZ","WZ","MM","RW"], answer:0, points:10 },
-            { type:"visual", category:"Dokumenty WMS", question:"Rozpoznaj dokument magazynowy:", hint:"Wydanie towaru na zewnątrz dla odbiorcy.", visualHTML:PHOTO_GFX.wz, options:["PZ","WZ","MM","RW"], answer:1, points:10 },
-            { type:"visual", category:"Dokumenty WMS", question:"Jaki skrót odpowiada temu formularzowi?", hint:"Przesunięcie zapasów między magazynami.", visualHTML:PHOTO_GFX.mm, options:["PZ","WZ","MM","RW"], answer:2, points:10 },
-            { type:"visual", category:"Dokumenty WMS", question:"Zidentyfikuj druk magazynowy:", hint:"Wewnętrzne pobranie materiałów, np. na produkcję.", visualHTML:PHOTO_GFX.rw, options:["PZ","WZ","MM","RW"], answer:3, points:10 },
-            { type:"visual", category:"Auto-ID i etykiety", question:"Jakie urządzenie widnieje na zdjęciu?", hint:"Terminal mobilny do pracy w WMS.", visualHTML:PHOTO_GFX.collector, options:["Kolektor danych","Drukarka termiczna","Waga paletowa","Czytnik RFID bramkowy"], answer:0, points:10 },
-            { type:"visual", category:"Auto-ID i etykiety", question:"Rozpoznaj sprzęt do odczytu kodów:", hint:"Ręczny skaner kodów kreskowych/2D.", visualHTML:PHOTO_GFX.scanner, options:["Skaner kodów","Paleciak","Wózek VNA","Etykieta GS1"], answer:0, points:10 },
-            { type:"visual", category:"Auto-ID i etykiety", question:"Do czego służy etykieta widoczna na zdjęciu?", hint:"Standaryzacja jednostek logistycznych i towarów.", visualHTML:PHOTO_GFX.gs1, options:["Identyfikacja GS1","Zgłoszenie celne","Faktura korygująca","Lista płac"], answer:0, points:10 },
-            { type:"visual", category:"Znaki i etykiety", question:"Co oznacza etykieta na paczce?", hint:"Oznaczenie manipulacyjne / wysyłkowe.", visualHTML:PHOTO_GFX.logLabel, options:["Etykieta logistyczna","Karta gwarancyjna","Polisa OC","Specyfikacja techniczna"], answer:0, points:10 },
-            { type:"abcd", category:"Analiza ABC/XYZ", question:"Pozycje o dużej wartości (~80%) i stałym popycie to grupa:", hint:"A = wartość, X = stabilność.", options:["AX","CZ","BY","AZ"], answer:0, points:10 },
-            { type:"abcd", category:"Analiza ABC/XYZ", question:"Tanie śrubki o nieregularnym zużyciu należą do grupy:", hint:"C = mała wartość, Z = nieregularny popyt.", options:["AX","BY","CZ","AY"], answer:2, points:10 },
-            { type:"abcd", category:"Logistyka produkcji", question:"Wytwarzanie jednej unikatowej choinki na zamówienie to:", hint:"Brak serii powtarzalnej.", options:["Produkcja jednostkowa","Produkcja masowa","Produkcja ciągła","Produkcja potokowa"], answer:0, points:10 },
-            { type:"abcd", category:"Logistyka produkcji", question:"Ogromne serie identycznych bombek na linii automatycznej to:", hint:"Wysoka standaryzacja i wolumen.", options:["Produkcja jednostkowa","Produkcja małoseryjna","Produkcja masowa","Produkcja warsztatowa"], answer:2, points:10 },
-            { type:"abcd", category:"Logistyka informacji", question:"System zarządzający zasobami całego przedsiębiorstwa to:", hint:"Enterprise Resource Planning.", options:["WMS","ERP","TMS","RFID"], answer:1, points:10 },
-            { type:"abcd", category:"Kody i identyfikacja", question:"Standardowa liczba cyfr w kodzie EAN-13 wynosi:", hint:"Liczba jest w samej nazwie.", options:["8","12","13","14"], answer:2, points:10 },
-            { type:"match", category:"Dokumenty WMS — dopasowanie", question:"Połącz skróty z ich znaczeniem:", hint:"Z = zewnętrzne, W = wewnętrzne, M = międzymagazynowe.", pairs:[
-                {left:"PZ", right:"Przyjęcie zewnętrzne"},
-                {left:"WZ", right:"Wydanie zewnętrzne"},
-                {left:"MM", right:"Przesunięcie międzymagazynowe"},
-                {left:"RW", right:"Rozchód wewnętrzny"}
-            ], points:20 },
-            { type:"match", category:"Sprzęt i zastosowanie", question:"Połącz pojęcia z funkcją:", hint:"Pomyśl o wysokości i szerokości korytarza.", pairs:[
-                {left:"Paleciak", right:"Krótki transport poziomy"},
-                {left:"Reach truck", right:"Wysokie składowanie"},
-                {left:"Naczepa kurtynowa", right:"Załadunek boczny"},
-                {left:"Naczepa niskopodwoziowa", right:"Ładunki ponadgabarytowe"}
-            ], points:20 },
-            { type:"erp_fill", category:"WMS/ERP — przyjęcie produkcji", question:"Fabryka Elfów przekazała 500 szt. pociągów (SKU: ZAB-05) do magazynu wyrobów gotowych.", hint:"Przyjęcie Wewnętrzne = PW.", fields:[
-                {id:"d1", label:"Dokument (PW/PZ/WZ):", expected:"PW"},
-                {id:"q1", label:"Ilość:", expected:"500"},
-                {id:"s1", label:"SKU:", expected:"ZAB-05"}
-            ], points:25 },
-            { type:"erp_fill", category:"WMS/ERP — dostawa zewnętrzna", question:"Dostawca przywiózł 1200 rolek papieru (SKU: PAP-12).", hint:"Przyjęcie Zewnętrzne = PZ.", fields:[
-                {id:"d2", label:"Dokument (PW/PZ/WZ):", expected:"PZ"},
-                {id:"q2", label:"Ilość:", expected:"1200"},
-                {id:"s2", label:"SKU:", expected:"PAP-12"}
-            ], points:25 },
-            { type:"erp_fill", category:"WMS/ERP — wysyłka do klienta", question:"Wysłano 300 zestawów sanek (SKU: SAN-03) do odbiorcy zewnętrznego.", hint:"Wydanie Zewnętrzne = WZ.", fields:[
-                {id:"d3", label:"Dokument (PW/PZ/WZ):", expected:"WZ"},
-                {id:"q3", label:"Ilość:", expected:"300"},
-                {id:"s3", label:"SKU:", expected:"SAN-03"}
-            ], points:25 },
-            { type:"abcd", category:"Kaliber PRO · Zapasy (ROP)", question:"Popyt dzienny wynosi 40 szt., a czas realizacji zamówienia (lead time) to 5 dni (bez zapasu bezpieczeństwa). Punkt zamówienia (ROP) wynosi:", hint:"ROP = d × LT.", options:["200 szt.","45 szt.","160 szt.","8 szt."], answer:0, points:20 },
-            { type:"abcd", category:"Kaliber PRO · Ekonomia zapasów (EOQ)", question:"Model Wilsona (EOQ) minimalizuje sumę jakich kosztów?", hint:"Koszty zamawiania i koszty utrzymania zapasu.", options:["Kosztów zamówienia i utrzymania zapasów","Kosztów celnych i ubezpieczenia","Kosztów reklamy i dystrybucji","Kosztów amortyzacji i wynagrodzeń"], answer:0, points:20 },
-            { type:"abcd", category:"Kaliber PRO · Handel zagraniczny (Incoterms)", question:"W regule DDP (Delivered Duty Paid) kto ponosi największy zakres obowiązków i kosztów?", hint:"Sprzedający dostarcza towar oclony do miejsca wskazanego przez kupującego.", options:["Sprzedający","Kupujący","Przewoźnik kolejowy","Agent celny wyłącznie"], answer:0, points:20 },
-            { type:"abcd", category:"Kaliber PRO · Rotacja zapasów", question:"Dla pierników i świeżych stroików świątecznych z datą przydatności najlepszą metodą wydawania jest:", hint:"Najpierw schodzi to, co najszybciej traci ważność.", options:["FEFO","LIFO","HIFO","KANBAN"], answer:0, points:15 },
-            { type:"abcd", category:"Kaliber PRO · Operacje magazynowe", question:"Czym charakteryzuje się cross-docking?", hint:"Minimalizacja składowania w regałach.", options:["Bezpośrednim przeładunkiem z dostawy na wysyłkę bez długiego składowania","Codzienną inwentaryzacją losową","Pakowaniem próżniowym","Składowaniem wyłącznie w chłodniach"], answer:0, points:15 },
-            { type:"abcd", category:"Kaliber PRO · Produkcja (OEE)", question:"Wskaźnik OEE (Overall Equipment Effectiveness) jest iloczynem trzech składowych. Który zestaw jest poprawny?", hint:"Dostępność × Wydajność × Jakość.", options:["Dostępność × Wydajność × Jakość","Rotacja × Marża × Zapas","Czas × Koszt × Wolumen","Plan × Wykonanie × Odchylenie"], answer:0, points:20 },
-            { type:"abcd", category:"Kaliber PRO · Transport (CMR)", question:"Konwencja CMR dotyczy przede wszystkim:", hint:"Międzynarodowy przewóz drogowy.", options:["Międzynarodowego drogowego przewozu towarów","Frachtu lotniczego","Rezerwacji kontenerów morskich","Ubezpieczenia mienia w magazynie"], answer:0, points:15 },
-            { type:"erp_fill", category:"Kaliber PRO · KPI (OTIF)", question:"Z 200 zamówień świątecznych 190 dostarczono na czas i w pełnym komplecie. Jaki jest wskaźnik OTIF w %?", hint:"(190 / 200) × 100.", fields:[
-                {id:"otif", label:"OTIF (% — tylko liczba):", expected:"95"}
-            ], points:25 },
-            { type:"abcd", category:"Kaliber PRO · Wykorzystanie ładowności", question:"Naczepa ma ładowność 24 t, a załadowano na nią 18 t prezentów. Współczynnik wykorzystania ładowności wynosi:", hint:"18 / 24 = 0,75.", options:["0,75 (75%)","0,60 (60%)","0,80 (80%)","1,33 (133%)"], answer:0, points:15 },
-            { type:"match", category:"Kaliber PRO · Logistyka zwrotów i KPI", question:"Połącz pojęcia z ich istotą:", hint:"Dopasuj skrót/termin do definicji.", pairs:[
-                {left:"Reverse logistics", right:"Przepływ zwrotów, reklamacji i opakowań"},
-                {left:"Lead time", right:"Czas od złożenia zamówienia do dostawy"},
-                {left:"Safety stock", right:"Bufor na wahania popytu i opóźnienia"},
-                {left:"Milk-run", right:"Zbiorcza trasa odbioru/dostaw po wielu punktach"}
-            ], points:25 }
-        ];
-
-        let selectedTeam = null, currentQ = 0, score = 0, startTime = 0, timerId = null;
-        let hintUsed = false, matchedPairs = 0, selectedLeft = null;
-        let rankingPollId = null, liveRankingCache = [];
-
-        function applyAssets() {
-            const bind = (id, src, fallbackLabel) => {
-                const el = document.getElementById(id);
-                el.onerror = () => { el.onerror = null; el.src = svgFallback(fallbackLabel); };
-                el.src = src;
-            };
-            bind("img-sleigh", ASSETS.sleigh, "Sanie");
-            bind("img-tree", ASSETS.tree, "Choinka");
-            bind("img-elf", ASSETS.elf, "Elf");
-            bind("img-board", ASSETS.board, "Plansza");
-        }
-
-        function createSnow() {
-            for (let i = 0; i < 35; i++) {
-                const f = document.createElement("div");
-                f.className = "snowflake";
-                f.textContent = "❄";
-                f.style.left = Math.random() * 100 + "vw";
-                f.style.animationDuration = (6 + Math.random() * 6) + "s";
-                f.style.opacity = (0.35 + Math.random() * 0.65).toFixed(2);
-                f.style.fontSize = (10 + Math.random() * 14) + "px";
-                document.body.appendChild(f);
+            // === 4. ŚRODKI TRANSPORTU: naczepy, listy przewozowe, dystans przy 80 km/h (etapy 31–40) ===
+            {
+                type: "visual",
+                category: "Środki transportu · Naczepy",
+                question: "Rozpoznaj naczepę umożliwiającą szybki załadunek boczny:",
+                hint: "Przesuwane boki plandekowe.",
+                visualHTML: photoCard("kurtynowa.jpeg", "Naczepa kurtynowa"),
+                options: ["Naczepa kurtynowa", "Naczepa wywrotka", "Naczepa niskopodwoziowa", "Cysterna"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Środki transportu · Naczepy",
+                question: "Jaki typ naczepy widnieje na zdjęciu?",
+                hint: "Obniżony pokład do ładunków ponadgabarytowych.",
+                visualHTML: photoCard("nikopodwoziowa.jpeg", "Naczepa niskopodwoziowa"),
+                options: ["Naczepa niskopodwoziowa", "Naczepa kurtynowa", "Furgon", "Kontener chłodniczy"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Środki transportu · Naczepy",
+                question: "Do przewozu jakiego ładunku służy naczepa ze zdjęcia?",
+                hint: "Rozładunek przez przechylenie skrzyni.",
+                visualHTML: photoCard("wywrotka.jpeg", "Naczepa wywrotka"),
+                options: ["Naczepa wywrotka (materiały sypkie)", "Samochody osobowe", "Lekarstwa w temperaturze -20°C", "Wyłącznie palety EUR"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "abcd",
+                category: "Środki transportu · Listy przewozowe",
+                question: "Jaki dokument jest standardowym międzynarodowym drogowym listem przewozowym?",
+                hint: "Dotyczy przewozów transgranicznych w Europie.",
+                options: ["List przewozowy CMR", "Konosament B/L", "AWB", "CIM"],
+                answer: 0,
+                points: 15
+            },
+            {
+                type: "abcd",
+                category: "Środki transportu · Listy przewozowe",
+                question: "Co potwierdza podpis odbiorcy na liście przewozowym (z ewentualnymi zastrzeżeniami)?",
+                hint: "Stan i ilość wydanego ładunku.",
+                options: [
+                    "Wydanie przesyłki (oraz ewentualne szkody/braki wpisane w uwagach)",
+                    "Zapłatę podatku VAT przez przewoźnika",
+                    "Zmianę DMC pojazdu",
+                    "Ważność badania technicznego"
+                ],
+                answer: 0,
+                points: 15
+            },
+            {
+                type: "erp_fill",
+                category: "Środki transportu · Dystans (v = 80 km/h)",
+                question: "Zestaw jedzie ze średnią prędkością 80 km/h przez 3 godziny. Jaki dystans pokona?",
+                hint: "s = v × t → 80 × 3.",
+                fields: [{ id: "d_3h", label: "Dystans (km — tylko liczba):", expected: "240" }],
+                points: 20
+            },
+            {
+                type: "erp_fill",
+                category: "Środki transportu · Dystans (v = 80 km/h)",
+                question: "Średnia prędkość wynosi 80 km/h, a czas jazdy to 4,5 godziny. Ile kilometrów przejedzie pojazd?",
+                hint: "80 × 4,5.",
+                fields: [{ id: "d_45h", label: "Dystans (km — tylko liczba):", expected: "360" }],
+                points: 20
+            },
+            {
+                type: "erp_fill",
+                category: "Środki transportu · Dystans (v = 80 km/h)",
+                question: "Pojazd jedzie 45 minut ze średnią prędkością 80 km/h. Jaki dystans pokona?",
+                hint: "45 min = 0,75 h → 80 × 0,75.",
+                fields: [{ id: "d_45m", label: "Dystans (km — tylko liczba):", expected: "60" }],
+                points: 20
+            },
+            {
+                type: "erp_fill",
+                category: "Środki transportu · Dystans (v = 80 km/h)",
+                question: "Kierowca przejechał 2 godziny 15 minut ze średnią prędkością 80 km/h. Ile km pokonał?",
+                hint: "2,25 h × 80 km/h.",
+                fields: [{ id: "d_215", label: "Dystans (km — tylko liczba):", expected: "180" }],
+                points: 25
+            },
+            {
+                type: "abcd",
+                category: "Środki transportu · Planowanie trasy",
+                question: "Trasa liczy 400 km, a średnia prędkość jazdy to 80 km/h. Ile wynosi sam czas jazdy (bez przerw)?",
+                hint: "t = s / v → 400 / 80.",
+                options: ["5 godzin", "4 godziny", "6 godzin", "8 godzin"],
+                answer: 0,
+                points: 15
             }
-        }
-
-        function buildBoard() {
-            const wrap = document.getElementById("board-wrap");
-            const pathEl = document.getElementById("board-path");
-            pathEl.setAttribute("points", boardCoords.map(([x, y]) => `${x * 10},${y * 7.5}`).join(" "));
-
-            boardCoords.forEach(([x, y], idx) => {
-                const node = document.createElement("div");
-                node.className = "board-node";
-                node.id = `node-${idx}`;
-                node.style.left = x + "%";
-                node.style.top = y + "%";
-                node.textContent = idx + 1;
-                wrap.appendChild(node);
-            });
-            renderLegend();
-        }
-
-        function renderLegend(rowsOverride = null) {
-            const legend = document.getElementById("board-legend");
-            const rows = rowsOverride || liveRankingCache ||
-                JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4_gs_cache")) ||
-                JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4")) || [];
-
-            legend.innerHTML = teams.map(t => {
-                const best = rows.filter(r => r.team === t).sort((a, b) => b.score - a.score)[0];
-                const active = t === selectedTeam ? "active" : "";
-                return `<div class="legend-chip ${active}">${t}${best ? ` (${best.score} pkt)` : ""}</div>`;
-            }).join("");
-        }
-
-        function moveMarker(stepIndex) {
-            const marker = document.getElementById("team-marker");
-            const clamped = Math.min(Math.max(stepIndex, 0), boardCoords.length - 1);
-            const [x, y] = boardCoords[clamped];
-            marker.style.left = x + "%";
-            marker.style.top = y + "%";
-            marker.textContent = `${selectedTeam || "DRUŻYNA"} · ${clamped + 1}`;
-
-            document.querySelectorAll(".board-node").forEach((n, i) => {
-                n.classList.remove("done", "current");
-                if (i < clamped) n.classList.add("done");
-                if (i === clamped) n.classList.add("current");
-            });
-            document.getElementById("progress-pill").textContent = `Pole: ${clamped + 1} / ${questions.length}`;
-        }
-
-        function initTeams() {
-            const container = document.getElementById("teams-container");
-            teams.forEach(t => {
-                const card = document.createElement("div");
-                card.className = "team-card";
-                card.textContent = t;
-                card.onclick = () => {
-                    document.querySelectorAll(".team-card").forEach(c => c.classList.remove("selected"));
-                    card.classList.add("selected");
-                    selectedTeam = t;
-                    document.getElementById("team-marker").textContent = t;
-                    renderLegend();
-                };
-                container.appendChild(card);
-            });
-        }
-
-        function startQuiz() {
-            if (!selectedTeam) { alert("Wybierz drużynę!"); return; }
-            ["screen-start","screen-end","screen-ranking"].forEach(id => document.getElementById(id).classList.add("hidden"));
-            document.getElementById("screen-quiz").classList.remove("hidden");
-            document.getElementById("current-team-display").textContent = selectedTeam;
-
-            currentQ = 0; score = 0; startTime = Date.now();
-            clearInterval(timerId);
-            timerId = setInterval(() => {
-                document.getElementById("time-elapsed").textContent = Math.floor((Date.now() - startTime) / 1000);
-            }, 1000);
-            loadQuestion();
-        }
-
-        function useHint() {
-            if (hintUsed) return;
-            hintUsed = true;
-            score = Math.max(0, score - 2);
-            document.getElementById("current-score").textContent = score;
-            const box = document.getElementById("hint-text");
-            box.textContent = "Elf podpowiada: " + questions[currentQ].hint;
-            box.classList.remove("hidden");
-            document.getElementById("hint-btn").disabled = true;
-        }
-
-        function loadQuestion() {
-            hintUsed = false;
-            moveMarker(currentQ);
-            document.getElementById("current-score").textContent = score;
-            document.getElementById("feedback").textContent = "";
-            document.getElementById("next-btn").classList.add("hidden");
-            document.getElementById("hint-text").classList.add("hidden");
-            document.getElementById("hint-btn").disabled = false;
-
-            const q = questions[currentQ];
-            document.getElementById("q-category").textContent = `Etap ${currentQ + 1}/${questions.length} · ${q.category}`;
-            document.getElementById("q-content").innerHTML = `<p>${q.question}</p>` + (q.visualHTML || "");
-
-            const inter = document.getElementById("q-interaction");
-            inter.innerHTML = "";
-
-            if (q.type === "abcd" || q.type === "visual") {
-                const grid = document.createElement("div"); grid.className = "options-grid";
-                q.options.forEach((opt, i) => {
-                    const btn = document.createElement("button");
-                    btn.className = "option-btn"; btn.textContent = opt;
-                    btn.onclick = () => checkABCD(i, q.answer, q.points, btn);
-                    grid.appendChild(btn);
-                });
-                inter.appendChild(grid);
-            } else if (q.type === "match") {
-                matchedPairs = 0; selectedLeft = null;
-                const wrap = document.createElement("div"); wrap.className = "match-container";
-                const leftCol = document.createElement("div"); leftCol.className = "match-col";
-                const rightCol = document.createElement("div"); rightCol.className = "match-col";
-                const shuffled = [...q.pairs].sort(() => Math.random() - 0.5);
-
-                q.pairs.forEach((p, idx) => {
-                    const el = document.createElement("div");
-                    el.className = "match-item"; el.textContent = p.left; el.dataset.pair = idx;
-                    el.onclick = () => {
-                        leftCol.querySelectorAll(".match-item").forEach(x => x.classList.remove("active"));
-                        el.classList.add("active"); selectedLeft = el;
-                    };
-                    leftCol.appendChild(el);
-                });
-                shuffled.forEach(p => {
-                    const origIdx = q.pairs.findIndex(x => x.right === p.right);
-                    const el = document.createElement("div");
-                    el.className = "match-item"; el.textContent = p.right; el.dataset.pair = origIdx;
-                    el.onclick = () => {
-                        if (!selectedLeft) return;
-                        if (selectedLeft.dataset.pair === el.dataset.pair) {
-                            selectedLeft.classList.remove("active"); selectedLeft.classList.add("matched");
-                            el.classList.add("matched"); selectedLeft = null;
-                            if (++matchedPairs === q.pairs.length) {
-                                score += q.points;
-                                showFeedback(`Połączono poprawnie! +${q.points} pkt`, "#2ecc71");
-                            }
-                        } else {
-                            selectedLeft.classList.remove("active"); selectedLeft = null;
-                            showFeedback("Błędna para — spróbujcie ponownie.", "#ff6b6b");
-                        }
-                    };
-                    rightCol.appendChild(el);
-                });
-                wrap.appendChild(leftCol); wrap.appendChild(rightCol);
-                inter.appendChild(wrap);
-            } else if (q.type === "erp_fill") {
-                const form = document.createElement("div"); form.className = "wms-form";
-                form.innerHTML = "<b>PANEL WMS / ERP</b>";
-                q.fields.forEach(f => {
-                    form.innerHTML += `<label>${f.label}</label><input type="text" id="erp-${f.id}">`;
-                });
-                const btn = document.createElement("button");
-                btn.className = "btn btn-green"; btn.textContent = "Zatwierdź dokument";
-                btn.onclick = () => {
-                    const ok = q.fields.every(f => document.getElementById("erp-" + f.id).value.trim().toUpperCase() === f.expected.toUpperCase());
-                    if (ok) { score += q.points; showFeedback(`Zaksięgowano! +${q.points} pkt`, "#2ecc71"); }
-                    else showFeedback("Sprawdź pola dokumentu WMS/ERP.", "#ff6b6b");
-                };
-                form.appendChild(btn);
-                inter.appendChild(form);
-            }
-        }
-
-        function checkABCD(sel, ans, pts, btn) {
-            document.querySelectorAll(".option-btn").forEach(b => b.disabled = true);
-            if (sel === ans) { btn.classList.add("correct"); score += pts; showFeedback(`Brawo! +${pts} pkt`, "#2ecc71"); }
-            else { btn.classList.add("wrong"); document.querySelectorAll(".option-btn")[ans].classList.add("correct"); showFeedback("Niepoprawna odpowiedź.", "#ff6b6b"); }
-        }
-
-        function showFeedback(msg, color) {
-            const fb = document.getElementById("feedback");
-            fb.textContent = msg; fb.style.color = color;
-            document.getElementById("current-score").textContent = score;
-            document.getElementById("next-btn").classList.remove("hidden");
-        }
-
-        function nextQuestion() {
-            if (++currentQ < questions.length) loadQuestion();
-            else finishQuiz();
-        }
-
-        function finishQuiz() {
-            clearInterval(timerId);
-            moveMarker(questions.length - 1);
-            const totalTime = Math.floor((Date.now() - startTime) / 1000);
-            document.getElementById("screen-quiz").classList.add("hidden");
-            document.getElementById("screen-end").classList.remove("hidden");
-            document.getElementById("end-team").textContent = selectedTeam;
-            document.getElementById("end-score").textContent = score;
-            document.getElementById("end-time").textContent = totalTime;
-            saveScore(selectedTeam, score, totalTime);
-        }
-
-        function fetchRankingFromSheetsJSONP() {
-            return new Promise((resolve, reject) => {
-                const cbName = "gsRankingCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-                const script = document.createElement("script");
-                const timeout = setTimeout(() => { cleanup(); reject(new Error("Timeout")); }, 8000);
-                function cleanup() {
-                    clearTimeout(timeout);
-                    delete window[cbName];
-                    if (script.parentNode) script.parentNode.removeChild(script);
-                }
-                window[cbName] = (data) => {
-                    cleanup();
-                    if (data && Array.isArray(data.rows)) resolve(data.rows);
-                    else reject(new Error("Format"));
-                };
-                const sep = GOOGLE_SHEET_URL.includes("?") ? "&" : "?";
-                script.src = `${GOOGLE_SHEET_URL}${sep}callback=${cbName}&t=${Date.now()}`;
-                script.onerror = () => { cleanup(); reject(new Error("JSONP error")); };
-                document.body.appendChild(script);
-            });
-        }
-
-        function renderRankingRows(rows) {
-            const sorted = [...rows].sort((a, b) => (b.score - a.score) || (a.time - b.time));
-            const tbody = document.getElementById("ranking-body");
-            if (!tbody) return;
-            tbody.innerHTML = sorted.length
-                ? sorted.map((r, i) => {
-                    const medal = i === 0 ? "🥇 " : i === 1 ? "🥈 " : i === 2 ? "🥉 " : "";
-                    return `<tr><td>${medal}${i + 1}</td><td>${r.team}</td><td><b>${r.score}</b></td><td>${r.time}s</td></tr>`;
-                  }).join("")
-                : `<tr><td colspan="4" style="text-align:center; color:#cbd5e1;">Brak zapisanych wyników w arkuszu.</td></tr>`;
-        }
-
-        async function fetchLiveRanking(showSpinner = false) {
-            const statusEl = document.getElementById("ranking-sync-status");
-            if (showSpinner && statusEl) statusEl.textContent = "Odświeżanie z Google Sheets...";
-            try {
-                const rows = await fetchRankingFromSheetsJSONP();
-                liveRankingCache = rows;
-                localStorage.setItem("xmas_logistics_ranking_v4_gs_cache", JSON.stringify(rows));
-                renderRankingRows(rows);
-                renderLegend(rows);
-                if (statusEl) statusEl.textContent = `✅ Na żywo z Google Sheets (${new Date().toLocaleTimeString("pl-PL")})`;
-            } catch {
-                const fallback = liveRankingCache.length ? liveRankingCache :
-                    (JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4_gs_cache")) ||
-                     JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4")) || []);
-                renderRankingRows(fallback);
-                renderLegend(fallback);
-                if (statusEl) statusEl.textContent = "⚠️ Brak połączenia z GS — kopia lokalna";
-            }
-        }
-
-        function saveScore(team, pts, time) {
-            const rows = JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4")) || [];
-            rows.push({ team, score: pts, time });
-            localStorage.setItem("xmas_logistics_ranking_v4", JSON.stringify(rows));
-
-            const status = document.getElementById("gs-status");
-            status.textContent = "Wysyłanie wyniku do Google Sheets...";
-            fetch(GOOGLE_SHEET_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ team, score: pts, time })
-            })
-            .then(() => {
-                status.textContent = "✅ Wynik wysłany do Google Sheets — aktualizuję ranking...";
-                setTimeout(() => fetchLiveRanking(false), 1200);
-            })
-            .catch(() => {
-                status.textContent = "⚠️ Błąd wysyłki do GS — zapisano tylko lokalnie.";
-                renderLegend();
-            });
-        }
-
-        function showRanking() {
-            ["screen-start","screen-quiz","screen-end"].forEach(id => document.getElementById(id).classList.add("hidden"));
-            document.getElementById("screen-ranking").classList.remove("hidden");
-            fetchLiveRanking(true);
-            clearInterval(rankingPollId);
-            rankingPollId = setInterval(() => fetchLiveRanking(false), 10000);
-        }
-
-        function backToStart() {
-            clearInterval(rankingPollId);
-            document.getElementById("screen-ranking").classList.add("hidden");
-            document.getElementById("screen-start").classList.remove("hidden");
-        }
-
-        function clearLocalRanking() {
-            localStorage.removeItem("xmas_logistics_ranking_v4");
-            localStorage.removeItem("xmas_logistics_ranking_v4_gs_cache");
-            liveRankingCache = [];
-            renderLegend([]);
-            renderRankingRows([]);
-        }
-
-        applyAssets();
-        createSnow();
-        initTeams();
-        buildBoard();
-        fetchLiveRanking(false);
-    </script>
-</body>
-</html>
+        ];
