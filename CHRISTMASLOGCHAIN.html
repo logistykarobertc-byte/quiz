@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Świąteczny Łańcuch Logistyczny - Quiz</title>
+    <title>Świąteczny Łańcuch Logistyczny - Edycja Rozszerzona</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600&display=swap');
 
@@ -26,12 +26,10 @@
             position: relative;
         }
 
-        /* Animacja padającego śniegu */
         .snowflake {
             position: fixed;
             top: -10px;
             color: white;
-            font-size: 1em;
             user-select: none;
             z-index: 1;
             animation: fall linear infinite;
@@ -40,19 +38,17 @@
             to { transform: translateY(105vh); }
         }
 
-        /* Tło: Choinka i nocne niebo */
         .bg-tree {
             position: fixed;
             bottom: 0;
             right: 2%;
             font-size: 35vh;
-            opacity: 0.15;
+            opacity: 0.12;
             z-index: 0;
             pointer-events: none;
             filter: drop-shadow(0 0 20px var(--xmas-gold));
         }
 
-        /* Tor lotu Mikołaja na górze */
         .santa-track {
             position: relative;
             width: 100%;
@@ -91,14 +87,13 @@
             font-weight: 600;
         }
 
-        /* Główny kontener */
         .container {
             position: relative;
             z-index: 10;
-            max-width: 900px;
-            margin: 30px auto;
+            max-width: 950px;
+            margin: 25px auto;
             padding: 30px;
-            background: rgba(11, 26, 42, 0.85);
+            background: rgba(11, 26, 42, 0.88);
             backdrop-filter: blur(10px);
             border-radius: 20px;
             border: 2px solid var(--xmas-gold);
@@ -109,7 +104,7 @@
             font-family: 'Mountains of Christmas', cursive;
             color: var(--xmas-gold);
             text-align: center;
-            font-size: 3rem;
+            font-size: 2.8rem;
             margin-top: 0;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
         }
@@ -118,36 +113,31 @@
             color: var(--xmas-red);
             border-bottom: 1px solid rgba(255,255,255,0.2);
             padding-bottom: 10px;
+            margin-top: 10px;
         }
 
-        /* Przyciski */
         .btn {
             background: var(--xmas-red);
             color: white;
             border: none;
-            padding: 12px 25px;
-            font-size: 1.1rem;
+            padding: 12px 24px;
+            font-size: 1rem;
             border-radius: 10px;
             cursor: pointer;
             font-weight: 600;
             transition: transform 0.2s, background 0.2s;
             margin: 5px;
         }
-        .btn:hover {
-            background: #b01c1e;
-            transform: scale(1.05);
-        }
-        .btn-green {
-            background: var(--xmas-green);
-        }
-        .btn-green:hover {
-            background: #0f4224;
-        }
+        .btn:hover { background: #b01c1e; transform: scale(1.03); }
+        .btn-green { background: var(--xmas-green); }
+        .btn-green:hover { background: #0f4224; }
+        .btn-hint { background: #e67e22; padding: 8px 16px; font-size: 0.9rem; }
+        .btn-hint:hover { background: #d35400; }
+        .btn-hint:disabled { background: #7f8c8d; cursor: not-allowed; transform: none; }
 
-        /* Wybór drużyn */
         .teams-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
             gap: 15px;
             margin: 20px 0;
         }
@@ -165,64 +155,56 @@
             background: rgba(248, 178, 41, 0.2);
         }
 
-        /* Pytania */
-        .question-box {
-            margin: 20px 0;
-            font-size: 1.2rem;
+        .question-box { margin: 15px 0; font-size: 1.15rem; }
+        .hint-box {
+            background: rgba(230, 126, 34, 0.2);
+            border-left: 4px solid #e67e22;
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            color: #f8c471;
         }
+
         .options-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-top: 20px;
+            gap: 12px;
+            margin-top: 15px;
         }
         .option-btn {
             background: rgba(255,255,255,0.1);
             border: 1px solid rgba(255,255,255,0.3);
             color: white;
-            padding: 15px;
+            padding: 14px;
             border-radius: 10px;
             cursor: pointer;
             font-size: 1rem;
             text-align: left;
             transition: 0.2s;
         }
-        .option-btn:hover {
-            background: rgba(255,255,255,0.2);
-        }
-        .option-btn.correct {
-            background: var(--xmas-green) !important;
-            border-color: #2ecc71;
-        }
-        .option-btn.wrong {
-            background: var(--xmas-red) !important;
-            border-color: #e74c3c;
-        }
+        .option-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+        .option-btn.correct { background: var(--xmas-green) !important; border-color: #2ecc71; }
+        .option-btn.wrong { background: var(--xmas-red) !important; border-color: #e74c3c; }
 
-        /* Elementy wizualne do rozpoznawania */
+        /* Ramka na rysunki techniczne SVG */
         .visual-card {
-            background: white;
-            color: black;
-            padding: 20px;
-            border-radius: 10px;
+            background: #ffffff;
+            color: #222;
+            padding: 15px;
+            border-radius: 12px;
             text-align: center;
             margin: 15px auto;
-            max-width: 300px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            max-width: 380px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            border: 3px solid #cbd5e1;
         }
-        .barcode-sim {
-            font-family: 'Courier New', monospace;
-            font-size: 2rem;
-            letter-spacing: 5px;
-            border-left: 10px solid black;
-            border-right: 10px solid black;
-            padding: 10px;
-            background: repeating-linear-gradient(90deg, #000 0, #000 2px, #fff 2px, #fff 5px, #000 5px, #000 8px, #fff 8px, #fff 10px);
-            height: 50px;
-            margin-bottom: 10px;
+        .visual-card svg {
+            max-width: 100%;
+            height: auto;
+            max-height: 170px;
         }
 
-        /* Formularz WMS/ERP */
         .wms-form {
             background: #e9ecef;
             color: #212529;
@@ -231,9 +213,9 @@
             border-top: 15px solid #0d6efd;
             font-family: 'Courier New', monospace;
         }
-        .wms-form input, .wms-form select {
+        .wms-form input {
             padding: 8px;
-            margin: 5px 0 15px 0;
+            margin: 5px 0 12px 0;
             width: 100%;
             box-sizing: border-box;
             border: 1px solid #ced4da;
@@ -241,18 +223,8 @@
             font-size: 1rem;
         }
 
-        /* Łączenie w pary */
-        .match-container {
-            display: flex;
-            justify-content: space-between;
-            gap: 20px;
-        }
-        .match-col {
-            width: 48%;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+        .match-container { display: flex; justify-content: space-between; gap: 20px; }
+        .match-col { width: 48%; display: flex; flex-direction: column; gap: 10px; }
         .match-item {
             background: rgba(255,255,255,0.15);
             padding: 12px;
@@ -260,34 +232,15 @@
             cursor: pointer;
             border: 2px solid transparent;
         }
-        .match-item.active {
-            border-color: var(--xmas-gold);
-            background: rgba(248, 178, 41, 0.3);
-        }
-        .match-item.matched {
-            background: var(--xmas-green);
-            opacity: 0.7;
-            pointer-events: none;
-        }
+        .match-item.active { border-color: var(--xmas-gold); background: rgba(248, 178, 41, 0.3); }
+        .match-item.matched { background: var(--xmas-green); opacity: 0.7; pointer-events: none; }
 
-        /* Tabela rankingu */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        th, td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid rgba(255,255,255,0.2);
-        }
-        th {
-            background: var(--xmas-red);
-            color: white;
-        }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        th { background: var(--xmas-red); color: white; }
 
         .hidden { display: none; }
-        .timer { font-size: 1.2rem; color: var(--xmas-gold); font-weight: bold; float: right; }
+        .timer { font-size: 1.1rem; color: var(--xmas-gold); font-weight: bold; float: right; }
     </style>
 </head>
 <body>
@@ -295,7 +248,7 @@
     <div class="bg-tree">🎄</div>
 
     <div class="santa-track">
-        <div class="progress-text" id="progress-label">Postęp: 0 / 10</div>
+        <div class="progress-text" id="progress-label">Postęp: 0 / 20</div>
         <div id="santa-sleigh">🦌🦌🛷🎅</div>
         <div class="roofs"></div>
     </div>
@@ -304,10 +257,8 @@
         <h1>Świąteczny Łańcuch Logistyczny</h1>
 
         <div id="screen-start">
-            <p style="text-align: center; font-size: 1.1rem;">Wybierz swoją drużynę (4 osoby), aby wyruszyć w logistyczną podróż z Mikołajem! Odpowiadajcie na pytania, uzupełniajcie system WMS i walczcie o pierwsze miejsce w rankingu.</p>
-            
+            <p style="text-align: center; font-size: 1.1rem;">Wybierz swoją drużynę (4 osoby). Przed Wami <b>20 wyzwań</b> z transportu, magazynowania, WMS/ERP i rozpoznawania sprzętu!</p>
             <div class="teams-grid" id="teams-container"></div>
-            
             <div style="text-align: center; margin-top: 20px;">
                 <button class="btn btn-green" onclick="startQuiz()">Rozpocznij Misję! 🚀</button>
                 <button class="btn" onclick="showRanking()">Zobacz Ranking 🏆</button>
@@ -321,9 +272,15 @@
             </div>
             <h2 id="q-category">Kategoria</h2>
             <div id="q-content" class="question-box"></div>
+            
+            <div style="margin-bottom: 10px;">
+                <button class="btn btn-hint" id="hint-btn" onclick="useHint()">💡 Podpowiedź (-2 pkt)</button>
+                <div id="hint-text" class="hint-box hidden"></div>
+            </div>
+
             <div id="q-interaction"></div>
-            <div id="feedback" style="margin-top: 15px; font-weight: bold; text-align: center;"></div>
-            <div style="text-align: right; margin-top: 20px;">
+            <div id="feedback" style="margin-top: 15px; font-weight: bold; text-align: center; font-size: 1.1rem;"></div>
+            <div style="text-align: right; margin-top: 15px;">
                 <button class="btn btn-green hidden" id="next-btn" onclick="nextQuestion()">Następne zadanie ➡️</button>
             </div>
         </div>
@@ -353,45 +310,289 @@
             </table>
             <div style="text-align: center; margin-top: 20px;">
                 <button class="btn" onclick="backToStart()">Powrót</button>
-                <button class="btn btn-red" onclick="clearLocalRanking()" style="font-size: 0.8rem;">Wyczyść lokalną pamięć</button>
+                <button class="btn" onclick="clearLocalRanking()" style="background:#555; font-size: 0.85rem;">Wyczyść lokalny ranking</button>
             </div>
         </div>
     </div>
 
     <script>
-        // --- KONFIGURACJA GOOGLE SHEETS ---
-        // Wklej tutaj swój link z Google Apps Script (z instrukcji powyżej)
         const GOOGLE_SHEET_URL = "TUTAJ_WKLEJ_URL_Z_GOOGLE_SCRIPT";
 
-        // 8 Drużyn
         const teams = [
             "Ekipa Renifera Rudolfa", "Szybkie Sanie Sp. z o.o.", "Elfy z Magazynu Głównego", "Śnieżny Łańcuch Dostaw",
             "Biegun Północny Cargo", "Gwiazdkowi Logistycy", "Ekspres Laponia", "Mikołajowe Just-in-Time"
         ];
 
-        // Baza pytań (różne typy: abcd, visual, wms_doc, erp_fill, match)
+        // Baza 20 pytań z grafikami SVG (bez zdradzania odpowiedzi!) i podpowiedziami
         const questions = [
+            // 1. Wózek paletowy ręczny (SVG)
             {
-                type: "abcd",
-                category: "Analiza ABC i XYZ",
-                question: "W magazynie Mikołaja zabawki typu 'Klocki Lego' mają bardzo duży udział w wartości zapasów (ok. 80%) oraz charakteryzują się stałym, bardzo przewidywalnym popytem przez cały rok. Do jakiej grupy należą?",
-                options: ["AX", "AZ", "CY", "BZ"],
+                type: "visual",
+                category: "Rozpoznawanie sprzętu (Transport wewnętrzny)",
+                question: "Jak nazywa się to podstawowe urządzenie przedstawione na schemacie?",
+                hint: "Służy do poziomego przemieszczania palet na krótkie dystanse za pomocą siły mięśni operatora i pompy hydraulicznej.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="40" y="75" width="150" height="12" fill="#f59e0b" stroke="#222" stroke-width="2"/>
+                        <rect x="180" y="55" width="15" height="35" fill="#d97706" stroke="#222" stroke-width="2"/>
+                        <line x1="187" y1="55" x2="215" y2="15" stroke="#222" stroke-width="5"/>
+                        <rect x="208" y="10" width="18" height="8" fill="#222"/>
+                        <circle cx="55" cy="95" r="8" fill="#334155"/>
+                        <circle cx="75" cy="95" r="8" fill="#334155"/>
+                        <circle cx="187" cy="95" r="12" fill="#334155"/>
+                    </svg>
+                </div>`,
+                options: ["Wózek paletowy ręczny (unoszący)", "Wózek podnośnikowy czołowy", "Wózek platformowy", "Suwnica bramowa"],
                 answer: 0,
                 points: 10
             },
+            // 2. Wózek widłowy czołowy (SVG)
             {
                 type: "visual",
-                category: "Rozpoznawanie symboli i kodów",
-                question: "Przyjrzyj się etykiecie poniżej. Co oznacza ten symbol oraz jaka jest jego standardowa liczba cyfr?",
-                visualHTML: `<div class="visual-card"><div class="barcode-sim"></div><b>5 901234 567890</b><br><small>Kraj: 590 (Polska)</small></div>`,
-                options: ["Kod QR - 12 cyfr", "Kod EAN-13 - 13 cyfr", "Kod EAN-8 - 8 cyfr", "ITF-14 - 14 cyfr"],
+                category: "Rozpoznawanie sprzętu (Transport wewnętrzny)",
+                question: "Zidentyfikuj urządzenie magazynowe widoczne na rysunku:",
+                hint: "Posiada maszt pionowy z przodu oraz przeciwwagę z tyłu, co pozwala bezpiecznie podnosić ciężkie palety na regały.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 260 140" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="105" y="65" width="85" height="45" rx="6" fill="#dc2626" stroke="#222" stroke-width="2"/>
+                        <rect x="115" y="25" width="55" height="40" fill="none" stroke="#222" stroke-width="4"/>
+                        <rect x="92" y="15" width="8" height="100" fill="#334155"/>
+                        <path d="M92 95 L35 95 L35 102 L92 102" fill="#475569"/>
+                        <circle cx="115" cy="115" r="16" fill="#1e293b"/>
+                        <circle cx="180" cy="115" r="13" fill="#1e293b"/>
+                    </svg>
+                </div>`,
+                options: ["Wózek systemowy VNA", "Wózek widłowy czołowy z przeciwwagą", "Wózek naładowczy platformowy", "Ładowarka teleskopowa"],
                 answer: 1,
                 points: 10
             },
+            // 3. Wózek platformowy (SVG)
+            {
+                type: "visual",
+                category: "Rozpoznawanie sprzętu (Transport wewnętrzny)",
+                question: "Co przedstawia poniższy schemat urządzenia transportu wewnętrznego?",
+                hint: "Jest używany głównie do przewozu kartonów, paczek i drobnicy bez użycia palet. Ma płaską powierzchnię i pałąk do pchania.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="45" y="65" width="150" height="14" fill="#2563eb" stroke="#222" stroke-width="2"/>
+                        <line x1="190" y1="65" x2="190" y2="20" stroke="#222" stroke-width="4"/>
+                        <line x1="190" y1="20" x2="210" y2="20" stroke="#222" stroke-width="4"/>
+                        <circle cx="65" cy="92" r="12" fill="#334155"/>
+                        <circle cx="175" cy="92" r="12" fill="#334155"/>
+                    </svg>
+                </div>`,
+                options: ["Wózek paletowy nożycowy", "Wózek platformowy ręczny", "Przenośnik rolkowy", "Wózek wysokiego składowania"],
+                answer: 1,
+                points: 10
+            },
+            // 4. Paleta EURO (SVG)
+            {
+                type: "visual",
+                category: "Jednostki ładunkowe",
+                question: "Jakie są dokładne, znormalizowane wymiary (długość x szerokość x wysokość) przedstawionej palety EUR (EPAL)?",
+                hint: "Standard europejski ma 1200 mm długości. Wysokość to dokładnie 144 mm.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 260 110" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="30" y="30" width="200" height="12" fill="#d9b38c" stroke="#5c4033" stroke-width="2"/>
+                        <rect x="30" y="42" width="25" height="25" fill="#b88655" stroke="#5c4033" stroke-width="2"/>
+                        <rect x="117" y="42" width="26" height="25" fill="#b88655" stroke="#5c4033" stroke-width="2"/>
+                        <rect x="205" y="42" width="25" height="25" fill="#b88655" stroke="#5c4033" stroke-width="2"/>
+                        <rect x="30" y="67" width="200" height="10" fill="#d9b38c" stroke="#5c4033" stroke-width="2"/>
+                    </svg>
+                </div>`,
+                options: ["1,2 × 1,0 × 0,144 m", "1,2 × 0,8 × 0,144 m", "1,0 × 0,8 × 0,160 m", "1,4 × 0,8 × 0,120 m"],
+                answer: 1,
+                points: 10
+            },
+            // 5. Nadstawka paletowa (SVG)
+            {
+                type: "visual",
+                category: "Opakowania i wyposażenie",
+                question: "Do czego służy element nałożony na paletę widoczny na schemacie (drewniana rama z zawiasami)?",
+                hint: "Nakłada się je warstwowo, tworząc regulowaną skrzynię. Po użyciu można je złożyć na płasko.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 260 130" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="40" y="80" width="180" height="12" fill="#d9b38c" stroke="#5c4033" stroke-width="2"/>
+                        <rect x="40" y="92" width="20" height="20" fill="#b88655" stroke="#5c4033"/>
+                        <rect x="120" y="92" width="20" height="20" fill="#b88655" stroke="#5c4033"/>
+                        <rect x="200" y="92" width="20" height="20" fill="#b88655" stroke="#5c4033"/>
+                        <rect x="40" y="45" width="180" height="35" fill="#e6ccb2" stroke="#5c4033" stroke-width="2"/>
+                        <rect x="38" y="45" width="10" height="35" fill="#64748b"/>
+                        <rect x="212" y="45" width="10" height="35" fill="#64748b"/>
+                    </svg>
+                </div>`,
+                options: ["Kątownik tekturowy", "Nadstawka paletowa", "Przekładka antypoślizgowa", "Ramka blokująca"],
+                answer: 1,
+                points: 10
+            },
+            // 6. Regały stałe paletowe (SVG)
+            {
+                type: "visual",
+                category: "Wyposażenie magazynu",
+                question: "Jaki rodzaj wyposażenia magazynu przedstawia poniższy schemat konstrukcji?",
+                hint: "Posiadają słupy pionowe (ramy) i poziome belki nośne. Są przykręcone na stałe do posadzki.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 260 140" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="30" y1="15" x2="30" y2="125" stroke="#1d4ed8" stroke-width="6"/>
+                        <line x1="130" y1="15" x2="130" y2="125" stroke="#1d4ed8" stroke-width="6"/>
+                        <line x1="230" y1="15" x2="230" y2="125" stroke="#1d4ed8" stroke-width="6"/>
+                        <line x1="30" y1="45" x2="230" y2="45" stroke="#f97316" stroke-width="6"/>
+                        <line x1="30" y1="85" x2="230" y2="85" stroke="#f97316" stroke-width="6"/>
+                        <rect x="45" y="55" width="70" height="27" fill="#d9b38c" stroke="#5c4033"/>
+                        <rect x="145" y="15" width="70" height="27" fill="#d9b38c" stroke="#5c4033"/>
+                    </svg>
+                </div>`,
+                options: ["Regały stałe paletowe (rzędowe)", "Regały wspornikowe", "Regały przesuwne (jezdne)", "Regały przepływowe"],
+                answer: 0,
+                points: 10
+            },
+            // 7. Suwnica pomostowa (SVG)
+            {
+                type: "visual",
+                category: "Dźwignice i transport bliski",
+                question: "Jak nazywa się urządzenie dźwigowe poruszające się po torowisku pod sufitem hali, widoczne na schemacie?",
+                hint: "Składa się z poziomego mostu jeżdżącego po szynach i wciągnika z hakiem poruszającego się wzdłuż tego mostu.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 260 130" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="20" y1="20" x2="20" y2="120" stroke="#475569" stroke-width="8"/>
+                        <line x1="240" y1="20" x2="240" y2="120" stroke="#475569" stroke-width="8"/>
+                        <rect x="15" y="30" width="230" height="16" fill="#eab308" stroke="#222" stroke-width="2"/>
+                        <rect x="115" y="46" width="30" height="18" fill="#dc2626" stroke="#222"/>
+                        <line x1="130" y1="64" x2="130" y2="95" stroke="#222" stroke-width="2"/>
+                        <path d="M123 95 Q130 112 137 95" fill="none" stroke="#222" stroke-width="3"/>
+                    </svg>
+                </div>`,
+                options: ["Żuraw wieżowy", "Suwnica pomostowa", "Wciągarka linowa ręczna", "Podnośnik koszowy"],
+                answer: 1,
+                points: 10
+            },
+            // 8. Naczepa kurtynowa (SVG)
+            {
+                type: "visual",
+                category: "Transport drogowy (Naczepy)",
+                question: "Jaki typ naczepy do ciągnika siodłowego został przedstawiony na schemacie?",
+                hint: "Posiada sztywny dach oraz przesuwane boczne plandeki, co pozwala na załadunek z boku, z tyłu lub z góry.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 260 110" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="20" y="25" width="220" height="55" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+                        <line x1="20" y1="70" x2="240" y2="70" stroke="#1e293b" stroke-width="3"/>
+                        <rect x="35" y="70" width="6" height="20" fill="#1e293b"/>
+                        <circle cx="170" cy="90" r="11" fill="#1e293b"/>
+                        <circle cx="196" cy="90" r="11" fill="#1e293b"/>
+                        <circle cx="222" cy="90" r="11" fill="#1e293b"/>
+                    </svg>
+                </div>`,
+                options: ["Naczepa chłodnia", "Naczepa kurtynowa (firanka)", "Naczepa cysterna", "Naczepa wywrotka"],
+                answer: 1,
+                points: 10
+            },
+            // 9. Naczepa niskopodwoziowa (SVG)
+            {
+                type: "visual",
+                category: "Transport drogowy (Naczepy)",
+                question: "Do jakiego typu należy ta naczepa o charakterystycznie obniżonym pokładzie ładunkowym?",
+                hint: "Używa się jej do przewozu ładunków ponadgabarytowych, np. koparek, maszyn lub wielkich elementów konstrukcyjnych.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 260 110" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 55 L70 55 L85 80 L210 80 L240 80 L240 88 L80 88 L65 65 L20 65 Z" fill="#334155" stroke="#111" stroke-width="2"/>
+                        <circle cx="195" cy="95" r="8" fill="#1e293b"/>
+                        <circle cx="215" cy="95" r="8" fill="#1e293b"/>
+                        <circle cx="235" cy="95" r="8" fill="#1e293b"/>
+                    </svg>
+                </div>`,
+                options: ["Naczepa platformowa", "Naczepa niskopodwoziowa", "Naczepa kłonicowa", "Naczepa kontenerowa"],
+                answer: 1,
+                points: 10
+            },
+            // 10. Naczepa platformowa (SVG)
+            {
+                type: "visual",
+                category: "Transport drogowy (Naczepy)",
+                question: "Jak nazywa się prosta, płaska naczepa bez ścian bocznych i dachu (widoczna na schemacie)?",
+                hint: "Często wyposażona w przednią ścianę ochronną i uchwyty do pasów transportowych. Idealna na stal lub prefabrykaty.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 260 100" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="20" y="30" width="8" height="40" fill="#dc2626"/>
+                        <rect x="20" y="62" width="220" height="8" fill="#475569" stroke="#111" stroke-width="1"/>
+                        <circle cx="170" cy="80" r="10" fill="#1e293b"/>
+                        <circle cx="195" cy="80" r="10" fill="#1e293b"/>
+                        <circle cx="220" cy="80" r="10" fill="#1e293b"/>
+                    </svg>
+                </div>`,
+                options: ["Naczepa platformowa", "Naczepa izoterma", "Naczepa silos", "Naczepa niskopodwoziowa"],
+                answer: 0,
+                points: 10
+            },
+            // 11. Skaner kodów (SVG)
+            {
+                type: "visual",
+                category: "Automatyzacja i ADC",
+                question: "Jakie urządzenie wykorzystywane przez magazynierów do bezbłędnego odczytu danych przedstawia schemat?",
+                hint: "Emituje wiązkę światła/lasera w kierunku kodu i przesyła dane bezpośrednio do systemu WMS.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M90 35 L155 35 L160 55 L110 55 L95 100 L75 95 Z" fill="#1e293b" stroke="#000" stroke-width="2"/>
+                        <polygon points="160,42 220,25 220,65 160,48" fill="rgba(239, 68, 68, 0.35)"/>
+                    </svg>
+                </div>`,
+                options: ["Skaner kodów kreskowych (Czytnik)", "Drukarka etykiet termicznych", "Waga platformowa", "Znakowarka laserowa"],
+                answer: 0,
+                points: 10
+            },
+            // 12. Etykieta logistyczna GS1 (SVG)
+            {
+                type: "visual",
+                category: "Etykietowanie i identyfikacja",
+                question: "Jak nazywa się standardowa etykieta stosowana na jednostkach paletowych w Europie (widoczny układ poniżej)?",
+                hint: "Zawiera trzy sekcje: dane słowne, czytelne dla człowieka i pas kodów kreskowych z numerem SSCC na dole.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="20" y="10" width="180" height="120" fill="#fff" stroke="#000" stroke-width="2"/>
+                        <line x1="20" y1="35" x2="200" y2="35" stroke="#000" stroke-width="1.5"/>
+                        <line x1="20" y1="75" x2="200" y2="75" stroke="#000" stroke-width="1.5"/>
+                        <rect x="35" y="88" width="150" height="30" fill="repeating-linear-gradient(90deg, #000 0, #000 3px, #fff 3px, #fff 6px)"/>
+                        <text x="30" y="27" font-size="10" font-family="sans-serif">ABC LOGISTICS</text>
+                        <text x="30" y="55" font-size="9" font-family="sans-serif">SSCC: (00) 3590...</text>
+                    </svg>
+                </div>`,
+                options: ["Etykieta adresowa kurierska", "Etykieta logistyczna GS1-128", "List przewozowy CMR", "Faktura VAT"],
+                answer: 1,
+                points: 10
+            },
+            // 13. Kod QR (SVG)
+            {
+                type: "visual",
+                category: "Kody kreskowe",
+                question: "Jaki typ kodu przedstawiono poniżej?",
+                hint: "Jest to kod dwuwymiarowy (2D), charakteryzujący się trzema charakterystycznymi kwadratami pozycjonującymi w narożnikach.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="10" y="10" width="30" height="30" fill="#000"/><rect x="16" y="16" width="18" height="18" fill="#fff"/><rect x="20" y="20" width="10" height="10" fill="#000"/>
+                        <rect x="80" y="10" width="30" height="30" fill="#000"/><rect x="86" y="16" width="18" height="18" fill="#fff"/><rect x="90" y="20" width="10" height="10" fill="#000"/>
+                        <rect x="10" y="80" width="30" height="30" fill="#000"/><rect x="16" y="86" width="18" height="18" fill="#fff"/><rect x="20" y="90" width="10" height="10" fill="#000"/>
+                        <rect x="50" y="50" width="20" height="20" fill="#000"/><rect x="75" y="75" width="15" height="15" fill="#000"/><rect x="50" y="20" width="10" height="20" fill="#000"/>
+                    </svg>
+                </div>`,
+                options: ["Kod EAN-13", "Kod QR (2D)", "Kod ITF-14", "Kod 39"],
+                answer: 1,
+                points: 10
+            },
+            // 14. Analiza ABC i XYZ
+            {
+                type: "abcd",
+                category: "Analiza ABC i XYZ",
+                question: "W magazynie Mikołaja tanie śrubki i nakrętki do sanek stanowią tylko 5% wartości zapasów, a ich zużycie jest bardzo nieregularne i nieprzewidywalne. Jaką grupę tworzą?",
+                hint: "W analizie ABC: C to mała wartość. W analizie XYZ: Z to bardzo nieregularny popyt.",
+                options: ["AX", "BY", "CZ", "AZ"],
+                answer: 2,
+                points: 10
+            },
+            // 15. Łączenie dokumentów WMS
             {
                 type: "match",
                 category: "Dokumenty Magazynowe (WMS)",
                 question: "Połącz skróty dokumentów magazynowych z ich prawidłowym zastosowaniem:",
+                hint: "P = Przyjęcie, W = Wydanie, Z = Zewnętrzne, W (na końcu) = Wewnętrzne, M = Międzymagazynowe.",
                 pairs: [
                     { left: "PZ", right: "Przyjęcie Zewnętrzne (od dostawcy)" },
                     { left: "WZ", right: "Wydanie Zewnętrzne (dla klienta)" },
@@ -400,10 +601,12 @@
                 ],
                 points: 20
             },
+            // 16. Uzupełnianie danych WMS/ERP
             {
                 type: "erp_fill",
                 category: "Uzupełnianie danych w systemie WMS/ERP",
                 question: "Zadanie: Fabryka Elfów przekazała z linii produkcyjnej do magazynu wyrobów gotowych 500 sztuk gotowych pociągów drewnianych (indeks: ZAB-05). Uzupełnij poniższy dokument w systemie:",
+                hint: "Przyjęcie wyrobu gotowego z własnej produkcji to dokument PW (Przyjęcie Wewnętrzne).",
                 fields: [
                     { id: "docType", label: "Typ dokumentu (skrót: WZ, PZ, PW, RW):", expected: "PW" },
                     { id: "qty", label: "Ilość przyjęta (liczba):", expected: "500" },
@@ -411,59 +614,59 @@
                 ],
                 points: 25
             },
+            // 17. Logistyka Produkcji
             {
                 type: "abcd",
                 category: "Logistyka Produkcji",
-                question: "Fabryka bombek choinkowych produkuje w jednym czasie ogromną liczbę identycznych, standardowych srebrnych bombek na wyspecjalizowanej linii automatycznej. Jaki to typ produkcji?",
-                options: ["Produkcja jednostkowa", "Produkcja małoseryjna", "Produkcja masowa", "Produkcja gniazdowa"],
-                answer: 2,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Transport i Infrastruktura",
-                question: "Jak nazywa się element infrastruktury magazynu pokazany poniżej, służący do bezpośredniego przeładunku towarów między ciężarówką a magazynem?",
-                visualHTML: `<div class="visual-card"><div style="font-size:4rem;">🚚 ⇄ 🚪📦</div><small>Rampa + Uszczelnienie + Brama</small></div>`,
-                options: ["Front przeładunkowy (Dok)", "Pętla indukcyjna", "Wózek systemowy", "Sztaplarka"],
+                question: "Mikołaj zamówił u krasnali jedną, całkowicie unikalną, ręcznie rzeźbioną choinkę dla króla Północy. Jaki to typ produkcji?",
+                hint: "Wytwarzanie tylko jednej sztuki na indywidualne zamówienie.",
+                options: ["Produkcja jednostkowa", "Produkcja seryjna", "Produkcja masowa", "Produkcja ciągła"],
                 answer: 0,
                 points: 10
             },
+            // 18. Znak manipulacyjny (SVG)
+            {
+                type: "visual",
+                category: "Znaki towarowe i manipulacyjne",
+                question: "Co oznacza widoczny na opakowaniu znak manipulacyjny?",
+                hint: "Chroni zawartość przed wodą, deszczem i śniegiem.",
+                visualHTML: `<div class="visual-card">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 60 Q60 10 100 60 Z" fill="#000"/>
+                        <line x1="60" y1="60" x2="60" y2="95" stroke="#000" stroke-width="4"/>
+                        <path d="M60 95 Q60 105 50 105" fill="none" stroke="#000" stroke-width="4"/>
+                        <circle cx="40" cy="25" r="3" fill="#000"/><circle cx="75" cy="20" r="3" fill="#000"/>
+                    </svg>
+                </div>`,
+                options: ["Ostrożnie, kruche", "Chronić przed wilgocią", "Nie piętrować", "Góra, nie odwracać"],
+                answer: 1,
+                points: 10
+            },
+            // 19. Systemy informacyjne
             {
                 type: "abcd",
                 category: "Logistyka Informacji",
-                question: "Jak nazywa się system informatyczny służący bezpośrednio do zarządzania pracą magazynu, lokalizacjami na regałach i pracą operatorów ze skanerami?",
-                options: ["ERP (Enterprise Resource Planning)", "WMS (Warehouse Management System)", "CRM (Customer Relationship Management)", "CAD (Computer Aided Design)"],
+                question: "Który system informatyczny zarządza zasobami CAŁEGO przedsiębiorstwa (finanse, kadry, zakupy, produkcja, sprzedaż)?",
+                hint: "Jego angielski skrót rozwija się jako Enterprise Resource Planning.",
+                options: ["WMS", "ERP", "TMS", "GPS"],
                 answer: 1,
                 points: 10
             },
+            // 20. Uzupełnianie danych WMS/ERP #2
             {
-                type: "visual",
-                category: "Znaki manipulacyjne",
-                question: "Na paczce z prezentem dla dziecka z Krakowa widnieje taki piktogram. Co on oznacza?",
-                visualHTML: `<div class="visual-card"><div style="font-size:4rem;">🍷💥</div><small>Znak na opakowaniu zbiorczym</small></div>`,
-                options: ["Chronić przed wilgocią", "Ostrożnie, kruche!", "Góra (nie odwracać)", "Nie rzucać pod słońce"],
-                answer: 1,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Urządzenia transportu wewnętrznego",
-                question: "Które urządzenie jest najodpowiedniejsze do pobierania palet z wysokości 10 metrów w wąskich korytarzach regałowych?",
-                options: ["Wózek paletowy ręczny (Paleciak)", "Suwnica bramowa", "Wózek systemowy / Reach Truck", "Przenośnik grawitacyjny"],
-                answer: 2,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Dokumenty Handlowe",
-                question: "Jaki skrót w systemie ERP oznacza dokument 'Faktura Sprzedaży' wystawiany po wydaniu towaru na podstawie WZ?",
-                options: ["FZ", "FS", "MM", "BO"],
-                answer: 1,
-                points: 10
+                type: "erp_fill",
+                category: "Uzupełnianie danych w systemie WMS/ERP",
+                question: "Zadanie: Dostawca przywiózł do magazynu Mikołaja 1200 rolek papieru do pakowania (indeks: PAP-12). Jaki dokument przyjęcia należy wystawić?",
+                hint: "Towar przychodzi z zewnątrz (od obcego dostawcy), więc jest to Przyjęcie Zewnętrzne (PZ).",
+                fields: [
+                    { id: "docType2", label: "Typ dokumentu (skrót: WZ, PZ, PW, RW):", expected: "PZ" },
+                    { id: "qty2", label: "Ilość przyjęta (liczba):", expected: "1200" },
+                    { id: "sku2", label: "Indeks towaru (SKU):", expected: "PAP-12" }
+                ],
+                points: 25
             }
         ];
 
-        // Zmienne stanu
         let selectedTeam = null;
         let currentQIndex = 0;
         let score = 0;
@@ -471,8 +674,8 @@
         let timerInterval = null;
         let matchedPairsCount = 0;
         let selectedLeft = null;
+        let hintUsed = false;
 
-        // Inicjalizacja śniegu
         function createSnow() {
             for (let i = 0; i < 40; i++) {
                 let flake = document.createElement("div");
@@ -487,7 +690,6 @@
         }
         createSnow();
 
-        // Renderowanie drużyn
         const teamsContainer = document.getElementById("teams-container");
         teams.forEach(team => {
             let div = document.createElement("div");
@@ -502,25 +704,17 @@
         });
 
         function startQuiz() {
-            if (!selectedTeam) {
-                alert("Proszę najpierw wybrać drużynę!");
-                return;
-            }
+            if (!selectedTeam) { alert("Proszę najpierw wybrać drużynę!"); return; }
             document.getElementById("screen-start").classList.add("hidden");
             document.getElementById("screen-quiz").classList.remove("hidden");
             document.getElementById("current-team-display").innerText = "Drużyna: " + selectedTeam;
-            
             currentQIndex = 0;
             score = 0;
             startTime = Date.now();
-            timerInterval = setInterval(updateTimer, 1000);
-            
+            timerInterval = setInterval(() => {
+                document.getElementById("time-elapsed").innerText = Math.floor((Date.now() - startTime) / 1000);
+            }, 1000);
             loadQuestion();
-        }
-
-        function updateTimer() {
-            let elapsed = Math.floor((Date.now() - startTime) / 1000);
-            document.getElementById("time-elapsed").innerText = elapsed;
         }
 
         function updateSantaProgress() {
@@ -529,14 +723,28 @@
             document.getElementById("progress-label").innerText = `Postęp: ${currentQIndex} / ${questions.length}`;
         }
 
+        function useHint() {
+            if (hintUsed) return;
+            let q = questions[currentQIndex];
+            document.getElementById("hint-text").innerText = "Podpowiedź: " + q.hint;
+            document.getElementById("hint-text").classList.remove("hidden");
+            document.getElementById("hint-btn").disabled = true;
+            score = Math.max(0, score - 2);
+            document.getElementById("current-score").innerText = score;
+            hintUsed = true;
+        }
+
         function loadQuestion() {
             updateSantaProgress();
+            hintUsed = false;
             document.getElementById("current-score").innerText = score;
             document.getElementById("feedback").innerText = "";
             document.getElementById("next-btn").classList.add("hidden");
+            document.getElementById("hint-text").classList.add("hidden");
+            document.getElementById("hint-btn").disabled = false;
 
             let q = questions[currentQIndex];
-            document.getElementById("q-category").innerText = `Zadanie ${currentQIndex + 1}: ${q.category}`;
+            document.getElementById("q-category").innerText = `Zadanie ${currentQIndex + 1} / ${questions.length}: ${q.category}`;
             document.getElementById("q-content").innerHTML = q.question + (q.visualHTML ? q.visualHTML : "");
             
             let interactionDiv = document.getElementById("q-interaction");
@@ -553,19 +761,15 @@
                     grid.appendChild(btn);
                 });
                 interactionDiv.appendChild(grid);
-            } 
-            else if (q.type === "match") {
+            } else if (q.type === "match") {
                 matchedPairsCount = 0;
                 selectedLeft = null;
                 let container = document.createElement("div");
                 container.className = "match-container";
-                
                 let leftCol = document.createElement("div");
                 leftCol.className = "match-col";
                 let rightCol = document.createElement("div");
                 rightCol.className = "match-col";
-
-                // Przemieszaj prawą kolumnę
                 let rightItems = [...q.pairs].sort(() => Math.random() - 0.5);
 
                 q.pairs.forEach((p, idx) => {
@@ -607,29 +811,21 @@
                     };
                     rightCol.appendChild(rItem);
                 });
-
                 container.appendChild(leftCol);
                 container.appendChild(rightCol);
                 interactionDiv.appendChild(container);
-            }
-            else if (q.type === "erp_fill") {
+            } else if (q.type === "erp_fill") {
                 let formDiv = document.createElement("div");
                 formDiv.className = "wms-form";
                 formDiv.innerHTML = "<h4>🖥️ PANEL SYSTEMU WMS / ERP</h4>";
-                
                 q.fields.forEach(f => {
-                    formDiv.innerHTML += `
-                        <label><b>${f.label}</b></label>
-                        <input type="text" id="erp-${f.id}" placeholder="Wpisz wartość...">
-                    `;
+                    formDiv.innerHTML += `<label><b>${f.label}</b></label><input type="text" id="erp-${f.id}" placeholder="Wpisz wartość...">`;
                 });
-                
                 let checkBtn = document.createElement("button");
                 checkBtn.className = "btn btn-green";
                 checkBtn.innerText = "Zatwierdź dokument w systemie";
                 checkBtn.onclick = () => checkERP(q);
                 formDiv.appendChild(checkBtn);
-                
                 interactionDiv.appendChild(formDiv);
             }
         }
@@ -637,7 +833,6 @@
         function checkABCD(selected, correct, pts, btnElement) {
             let btns = document.querySelectorAll(".option-btn");
             btns.forEach(b => b.disabled = true);
-
             if (selected === correct) {
                 btnElement.classList.add("correct");
                 score += pts;
@@ -653,16 +848,13 @@
             let allCorrect = true;
             q.fields.forEach(f => {
                 let val = document.getElementById(`erp-${f.id}`).value.trim().toUpperCase();
-                if (val !== f.expected.toUpperCase()) {
-                    allCorrect = false;
-                }
+                if (val !== f.expected.toUpperCase()) allCorrect = false;
             });
-
             if (allCorrect) {
                 score += q.points;
                 showFeedback(`Dokument zaksięgowany poprawnie w ERP! +${q.points} pkt`, "lightgreen");
             } else {
-                showFeedback(`Błąd w formularzu! Sprawdź poprawność danych (Wskazówka: PW, 500, ZAB-05).`, "#ff6b6b");
+                showFeedback("Błąd w formularzu! Sprawdź dane wejściowe i spróbuj jeszcze raz.", "#ff6b6b");
             }
         }
 
@@ -676,35 +868,27 @@
 
         function nextQuestion() {
             currentQIndex++;
-            if (currentQIndex < questions.length) {
-                loadQuestion();
-            } else {
-                finishQuiz();
-            }
+            if (currentQIndex < questions.length) loadQuestion();
+            else finishQuiz();
         }
 
         function finishQuiz() {
             clearInterval(timerInterval);
             updateSantaProgress();
             let totalTime = Math.floor((Date.now() - startTime) / 1000);
-
             document.getElementById("screen-quiz").classList.add("hidden");
             document.getElementById("screen-end").classList.remove("hidden");
-
             document.getElementById("end-team").innerText = selectedTeam;
             document.getElementById("end-score").innerText = score;
             document.getElementById("end-time").innerText = totalTime;
-
             saveScore(selectedTeam, score, totalTime);
         }
 
         function saveScore(team, pts, time) {
-            // 1. Zapis lokalny (LocalStorage - zawsze działa jako backup)
-            let localData = JSON.parse(localStorage.getItem("xmas_logistics_ranking")) || [];
+            let localData = JSON.parse(localStorage.getItem("xmas_logistics_ranking_v2")) || [];
             localData.push({ team: team, score: pts, time: time });
-            localStorage.setItem("xmas_logistics_ranking", JSON.stringify(localData));
+            localStorage.setItem("xmas_logistics_ranking_v2", JSON.stringify(localData));
 
-            // 2. Zapis do Google Sheets (jeśli skonfigurowano URL)
             let statusEl = document.getElementById("gs-status");
             if (GOOGLE_SHEET_URL !== "TUTAJ_WKLEJ_URL_Z_GOOGLE_SCRIPT" && GOOGLE_SHEET_URL !== "") {
                 statusEl.innerText = "Wysyłanie wyniku do Google Sheets...";
@@ -714,14 +898,10 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ team: team, score: pts, time: time })
                 })
-                .then(() => {
-                    statusEl.innerText = "✅ Wynik zapisany w Google Sheets oraz lokalnie!";
-                })
-                .catch(err => {
-                    statusEl.innerText = "⚠️ Błąd połączenia z Google Sheets (wynik zapisano lokalnie).";
-                });
+                .then(() => statusEl.innerText = "✅ Wynik zapisany w Google Sheets oraz lokalnie!")
+                .catch(() => statusEl.innerText = "⚠️ Błąd połączenia z Google Sheets (zapisano lokalnie).");
             } else {
-                statusEl.innerText = "ℹ️ Wynik zapisany lokalnie (aby wysyłać do Google Sheets, uzupełnij URL w kodzie).";
+                statusEl.innerText = "ℹ️ Wynik zapisany lokalnie (aby wysyłać do Google Sheets, wklej URL w kodzie).";
             }
         }
 
@@ -730,8 +910,7 @@
             document.getElementById("screen-end").classList.add("hidden");
             document.getElementById("screen-ranking").classList.remove("hidden");
 
-            let localData = JSON.parse(localStorage.getItem("xmas_logistics_ranking")) || [];
-            // Sortowanie: najwięcej punktów, a przy remisie najkrótszy czas
+            let localData = JSON.parse(localStorage.getItem("xmas_logistics_ranking_v2")) || [];
             localData.sort((a, b) => b.score - a.score || a.time - b.time);
 
             let tbody = document.getElementById("ranking-body");
@@ -739,12 +918,7 @@
             localData.forEach((row, index) => {
                 let tr = document.createElement("tr");
                 let medal = index === 0 ? "🥇 " : index === 1 ? "🥈 " : index === 2 ? "🥉 " : "";
-                tr.innerHTML = `
-                    <td>${medal}${index + 1}</td>
-                    <td>${row.team}</td>
-                    <td><b>${row.score}</b></td>
-                    <td>${row.time}s</td>
-                `;
+                tr.innerHTML = `<td>${medal}${index + 1}</td><td>${row.team}</td><td><b>${row.score}</b></td><td>${row.time}s</td>`;
                 tbody.appendChild(tr);
             });
         }
@@ -755,8 +929,8 @@
         }
 
         function clearLocalRanking() {
-            if (confirm("Czy na pewno chcesz wyczyścić lokalną tabelę wyników?")) {
-                localStorage.removeItem("xmas_logistics_ranking");
+            if (confirm("Wyczyścić lokalną tabelę wyników?")) {
+                localStorage.removeItem("xmas_logistics_ranking_v2");
                 showRanking();
             }
         }
