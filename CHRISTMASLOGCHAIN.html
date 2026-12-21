@@ -1,4 +1,447 @@
-const questions = [
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Świąteczny Łańcuch Logistyczny — Plansza 40 Zadań</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --xmas-red: #d42426;
+            --xmas-green: #165b33;
+            --xmas-gold: #f8b229;
+            --snow-white: #f8f9fa;
+            --night-sky: #0b1a2a;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to bottom, var(--night-sky), #1a3a52);
+            color: var(--snow-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: #fff;
+            user-select: none;
+            z-index: 1;
+            animation: fall linear infinite;
+            pointer-events: none;
+        }
+        @keyframes fall {
+            to { transform: translateY(105vh); }
+        }
+
+        .bg-tree {
+            position: fixed;
+            bottom: 12px;
+            right: 12px;
+            width: 170px;
+            opacity: 0.28;
+            z-index: 0;
+            pointer-events: none;
+            border-radius: 12px;
+        }
+
+        .santa-banner {
+            position: relative;
+            width: 100%;
+            height: 86px;
+            background: linear-gradient(90deg, #0b1a2a, #1d3557, #0b1a2a);
+            border-bottom: 3px solid var(--xmas-gold);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 22px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+        .banner-left { display: flex; align-items: center; gap: 12px; }
+        .banner-left img {
+            height: 60px;
+            width: 92px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid var(--xmas-gold);
+            background: #fff;
+        }
+        .banner-title {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 2.1rem;
+            color: var(--xmas-gold);
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.85);
+        }
+        .progress-pill {
+            background: rgba(11, 26, 42, 0.9);
+            border: 1px solid var(--xmas-gold);
+            color: var(--xmas-gold);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .app-shell {
+            position: relative;
+            z-index: 10;
+            max-width: 1360px;
+            margin: 18px auto 36px;
+            padding: 0 16px;
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 1060px) {
+            .app-shell { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: rgba(11, 26, 42, 0.92);
+            backdrop-filter: blur(8px);
+            border-radius: 18px;
+            border: 2px solid var(--xmas-gold);
+            padding: 22px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+        }
+
+        .board-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 3px solid var(--xmas-gold);
+            background: radial-gradient(circle at 50% 20%, #2a6f97, #0d2238);
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.45);
+        }
+        .board-bg-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.92;
+        }
+        .board-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .board-node {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 9.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #111;
+            background: rgba(255,255,255,0.94);
+            border: 2px solid #0b1a2a;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+            z-index: 2;
+        }
+        .board-node.done { background: #2ecc71; color: #fff; }
+        .board-node.current { background: var(--xmas-gold); transform: translate(-50%, -50%) scale(1.25); z-index: 3; }
+
+        .team-marker {
+            position: absolute;
+            transform: translate(-50%, -115%);
+            background: linear-gradient(135deg, #d42426, #8f1214);
+            color: #fff;
+            border: 2px solid var(--xmas-gold);
+            border-radius: 10px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.6);
+            transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                        top 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 10;
+            pointer-events: none;
+        }
+        .team-marker::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: -7px;
+            transform: translateX(-50%);
+            border-width: 7px 6px 0 6px;
+            border-style: solid;
+            border-color: var(--xmas-gold) transparent transparent transparent;
+        }
+
+        .board-legend { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; }
+        .legend-chip {
+            background: rgba(255,255,255,0.09);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 4px 9px;
+        }
+        .legend-chip.active {
+            border-color: var(--xmas-gold);
+            background: rgba(248,178,41,0.22);
+            color: var(--xmas-gold);
+            font-weight: 700;
+        }
+
+        h2 { color: var(--xmas-gold); border-bottom: 1px solid rgba(255,255,255,0.18); padding-bottom: 8px; margin-top: 0; }
+
+        .teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin: 14px 0; }
+        .team-card {
+            background: rgba(255,255,255,0.09);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.2s;
+            font-size: 0.92rem;
+        }
+        .team-card:hover, .team-card.selected { border-color: var(--xmas-gold); background: rgba(248,178,41,0.2); }
+
+        .btn {
+            background: var(--xmas-red);
+            color: #fff;
+            border: none;
+            padding: 11px 20px;
+            font-size: 0.98rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 4px;
+            transition: transform 0.15s, background 0.15s;
+        }
+        .btn:hover:not(:disabled) { transform: scale(1.03); background: #b01c1e; }
+        .btn-green { background: var(--xmas-green); }
+        .btn-green:hover:not(:disabled) { background: #0f4224; }
+        .btn-hint { background: #e67e22; padding: 8px 14px; font-size: 0.88rem; }
+        .btn-hint:disabled { background: #64748b; cursor: not-allowed; }
+
+        .elf-helper { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+        .elf-helper img {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--xmas-gold);
+            background: #fff;
+        }
+        .hint-box {
+            background: rgba(230, 126, 34, 0.2);
+            border-left: 4px solid #e67e22;
+            padding: 9px 12px;
+            margin-top: 6px;
+            border-radius: 6px;
+            color: #fde68a;
+            font-size: 0.92rem;
+        }
+
+        .photo-card {
+            background: #fff;
+            padding: 10px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 12px auto;
+            max-width: 440px;
+            border: 3px solid #cbd5e1;
+        }
+        .photo-card img {
+            width: 100%;
+            max-height: 240px;
+            object-fit: contain;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+        @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
+        .option-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: #fff;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+        .option-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+        .option-btn.correct { background: var(--xmas-green) !important; border-color: #2ecc71; }
+        .option-btn.wrong { background: var(--xmas-red) !important; border-color: #e74c3c; }
+
+        .wms-form {
+            background: #e9ecef;
+            color: #212529;
+            padding: 16px;
+            border-radius: 10px;
+            border-top: 12px solid #0d6efd;
+            font-family: 'Courier New', monospace;
+        }
+        .wms-form input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+            margin: 4px 0 12px;
+            border: 1px solid #adb5bd;
+            border-radius: 5px;
+            font-size: 0.98rem;
+        }
+
+        .match-container { display: flex; gap: 14px; }
+        .match-col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .match-item {
+            background: rgba(255,255,255,0.14);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            font-size: 0.9rem;
+        }
+        .match-item.active { border-color: var(--xmas-gold); background: rgba(248,178,41,0.28); }
+        .match-item.matched { background: var(--xmas-green); opacity: 0.78; pointer-events: none; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.18); text-align: left; }
+        th { background: var(--xmas-red); }
+
+        .stats-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-weight: 700; color: var(--xmas-gold); margin-bottom: 8px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <img id="img-tree" alt="Choinka" class="bg-tree">
+
+    <div class="santa-banner">
+        <div class="banner-left">
+            <img id="img-sleigh" alt="Sanie Mikołaja">
+            <div class="banner-title">Świąteczny Łańcuch Logistyczny</div>
+        </div>
+        <div class="progress-pill" id="progress-pill">Pole: START (0 / 40)</div>
+    </div>
+
+    <div class="app-shell">
+        <div class="panel">
+            <h2>Plansza Logistyczna (40 etapów)</h2>
+            <div class="board-wrap" id="board-wrap">
+                <img id="img-board" alt="Plansza" class="board-bg-img">
+                <svg class="board-svg" viewBox="0 0 1000 750" preserveAspectRatio="none">
+                    <polyline id="board-path" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 14"/>
+                </svg>
+                <div class="team-marker" id="team-marker" style="left: 90%; top: 26%;">START</div>
+            </div>
+            <div class="board-legend" id="board-legend"></div>
+        </div>
+
+        <div class="panel">
+            <div id="screen-start">
+                <h2>Wybór drużyny (8 grup × 4 osoby)</h2>
+                <p>Rozwiążcie <b>40 zadań</b>: obsługa klienta, magazynowanie (składowanie, urządzenia, palety, WMS, WZ/PZ/MM/RW/PW, kompletacja), transport wewnętrzny oraz środki transportu (naczepy, listy przewozowe, dystans przy 80 km/h).</p>
+                <div class="teams-grid" id="teams-container"></div>
+                <div>
+                    <button class="btn btn-green" onclick="startQuiz()">Start gry 🚀</button>
+                    <button class="btn" onclick="showRanking()">Ranking 🏆</button>
+                </div>
+            </div>
+
+            <div id="screen-quiz" class="hidden">
+                <div class="stats-bar">
+                    <span id="current-team-display"></span>
+                    <span>Czas: <span id="time-elapsed">0</span>s | Pkt: <span id="current-score">0</span></span>
+                </div>
+                <h2 id="q-category"></h2>
+                <div id="q-content"></div>
+
+                <div class="elf-helper">
+                    <img id="img-elf" alt="Elf">
+                    <div style="flex:1;">
+                        <button class="btn btn-hint" id="hint-btn" onclick="useHint()">💡 Podpowiedź Elfa (-2 pkt)</button>
+                        <div id="hint-text" class="hint-box hidden"></div>
+                    </div>
+                </div>
+
+                <div id="q-interaction"></div>
+                <div id="feedback" style="margin-top:12px; font-weight:700; text-align:center;"></div>
+                <div style="text-align:right; margin-top:12px;">
+                    <button class="btn btn-green hidden" id="next-btn" onclick="nextQuestion()">Następne pole ➡️</button>
+                </div>
+            </div>
+
+            <div id="screen-end" class="hidden">
+                <h2>Meta osiągnięta! 🎁</h2>
+                <p style="font-size:1.15rem;">Drużyna <b id="end-team"></b> zdobyła <b id="end-score"></b> pkt w czasie <b id="end-time"></b> s.</p>
+                <p id="gs-status" style="color:#cbd5e1; font-size:0.9rem;"></p>
+                <button class="btn" onclick="showRanking()">Zobacz Ranking</button>
+                <button class="btn btn-green" onclick="location.reload()">Kolejna drużyna</button>
+            </div>
+
+            <div id="screen-ranking" class="hidden">
+                <h2>Ranking na żywo (Google Sheets) 🏆</h2>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.88rem; color:#cbd5e1;">
+                    <span id="ranking-sync-status">Łączenie z arkuszem...</span>
+                    <button class="btn" style="padding:6px 12px; font-size:0.85rem;" onclick="fetchLiveRanking(true)">Odśwież teraz 🔄</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>Drużyna</th><th>Pkt</th><th>Czas</th></tr>
+                    </thead>
+                    <tbody id="ranking-body"></tbody>
+                </table>
+                <div style="margin-top:14px;">
+                    <button class="btn" onclick="backToStart()">Powrót</button>
+                    <button class="btn" style="background:#475569;" onclick="clearLocalRanking()">Wyczyść lokalny</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyaVsBvgQC7fjvIwzoG2dNS2ETaHstnGrHvXauPIL_L0n9aNN381dDhxuISK-QE7AB1/exec";
+
+        const IMG_BASE = "";
+        const imgUrl = (file) => IMG_BASE + encodeURI(file);
+
+        const svgFallback = (label) =>
+            "data:image/svg+xml;utf8," +
+            encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="180"><rect width="420" height="180" rx="12" fill="#e2e8f0"/><text x="210" y="96" font-size="18" font-family="sans-serif" fill="#0f172a" text-anchor="middle">${label}</text></svg>`);
+
+        const ASSETS = {
+            sleigh: imgUrl("s. claus 2.jpeg"),
+            tree: imgUrl("s. claus 3.jpeg"),
+            elf: imgUrl("elf 1.jpeg"),
+            board: svgFallback("Plansza 40 etapow")
+        };
+
+        const photoCard = (file, alt) =>
+            `<div class="photo-card"><img src="${imgUrl(file)}" alt="${alt}" loading="lazy" onerror="this.onerror=null;this.src='${svgFallback(alt)}';"></div>`;
+
+        const teams = [
+            "Ekipa Renifera Rudolfa", "Szybkie Sanie Sp. z o.o.", "Elfy z Magazynu Głównego", "Śnieżny Łańcuch Dostaw",
+            "Biegun Północny Cargo", "Gwiazdkowi Logistycy", "Ekspres Laponia", "Mikołajowe Just-in-Time"
+        ];
+
+        const boardCoords = [
+            [90, 26], [92, 39], [90, 52], [86, 65], [80, 77], [75, 86], [72, 72], [74, 58], [77, 44], [78, 30],
+            [74, 17], [65, 13], [58, 24], [60, 39], [62, 54], [60, 69], [54, 82], [44, 87], [34, 84], [28, 73],
+            [32, 60], [42, 54], [44, 41], [36, 31], [25, 37], [20, 50], [23, 64], [18, 77], [12, 65], [13, 50],
+            [17, 36], [26, 26], [37, 22], [46, 15], [38, 12], [28, 14], [20, 17], [15, 22], [13, 29], [15, 18]
+        ];
+
+        const questions = [
             // === 1. OBSŁUGA KLIENTA (etapy 1–6) ===
             {
                 type: "abcd",
@@ -68,14 +511,14 @@ const questions = [
                 points: 20
             },
 
-            // === 2. MAGAZYNOWANIE: składowanie, urządzenia, palety, WMS, WZ/PZ/MM/RW/PW, kompletacja (etapy 7–20) ===
+            // === 2. MAGAZYNOWANIE (etapy 7–20) ===
             {
                 type: "visual",
                 category: "Magazynowanie · Dokumenty WMS",
                 question: "Rozpoznaj dokument przyjęcia towaru od dostawcy zewnętrznego:",
                 hint: "Przyjęcie Zewnętrzne.",
                 visualHTML: photoCard("pz.webp", "Dokument PZ"),
-                options: ["PZ", "WZ", "MM", "RW", "PW"],
+                options: ["PZ", "WZ", "MM", "RW"],
                 answer: 0,
                 points: 10
             },
@@ -85,7 +528,7 @@ const questions = [
                 question: "Jaki dokument magazynowy potwierdza wydanie towaru na zewnątrz dla odbiorcy?",
                 hint: "Wydanie Zewnętrzne.",
                 visualHTML: photoCard("wz.webp", "Dokument WZ"),
-                options: ["PZ", "WZ", "MM", "RW", "PW"],
+                options: ["PZ", "WZ", "MM", "RW"],
                 answer: 1,
                 points: 10
             },
@@ -95,7 +538,7 @@ const questions = [
                 question: "Który dokument stosuje się przy przesunięciu zapasów między dwoma magazynami tej samej firmy?",
                 hint: "Przesunięcie Międzymagazynowe.",
                 visualHTML: photoCard("mm.jpeg", "Dokument MM"),
-                options: ["PZ", "WZ", "MM", "RW", "PW"],
+                options: ["PZ", "WZ", "MM", "RW"],
                 answer: 2,
                 points: 10
             },
@@ -105,14 +548,14 @@ const questions = [
                 question: "Jaki dokument rejestruje wewnętrzne pobranie materiałów (np. na potrzeby utrzymania ruchu)?",
                 hint: "Rozchód Wewnętrzny.",
                 visualHTML: photoCard("rw.webp", "Dokument RW"),
-                options: ["PZ", "WZ", "MM", "RW", "PW"],
+                options: ["PZ", "WZ", "MM", "RW"],
                 answer: 3,
                 points: 10
             },
             {
                 type: "erp_fill",
                 category: "Magazynowanie · Dokument PW",
-                question: "Dział produkcji przekazał 500 szt. gotowych zestawów (SKU: ZAB-05) do magazynu. Jaki jest skrót dokumentu przyjęcia wyrobu gotowego?",
+                question: "Dział produkcji przekazał 500 szt. gotowych zestawów (SKU: ZAB-05) do magazynu. Wpisz skrót dokumentu przyjęcia wyrobu gotowego (PW).",
                 hint: "Przyjęcie Wewnętrzne.",
                 fields: [{ id: "pw_doc", label: "Dokument (PZ/WZ/MM/RW/PW):", expected: "PW" }],
                 points: 15
@@ -126,10 +569,9 @@ const questions = [
                     { left: "PZ", right: "Przyjęcie zewnętrzne od dostawcy" },
                     { left: "WZ", right: "Wydanie zewnętrzne do klienta" },
                     { left: "MM", right: "Przesunięcie międzymagazynowe" },
-                    { left: "RW", right: "Rozchód wewnętrzny" },
-                    { left: "PW", right: "Przyjęcie wewnętrzne (np. z produkcji)" }
+                    { left: "RW", right: "Rozchód wewnętrzny" }
                 ],
-                points: 25
+                points: 20
             },
             {
                 type: "visual",
@@ -218,7 +660,7 @@ const questions = [
                 points: 15
             },
 
-            // === 3. TRANSPORT WEWNĘTRZNY: wózki, etykiety, kolektory, skanery (etapy 21–30) ===
+            // === 3. TRANSPORT WEWNĘTRZNY (etapy 21–30) ===
             {
                 type: "visual",
                 category: "Transport wewnętrzny · Wózki",
@@ -333,7 +775,7 @@ const questions = [
                 points: 15
             },
 
-            // === 4. ŚRODKI TRANSPORTU: naczepy, listy przewozowe, dystans przy 80 km/h (etapy 31–40) ===
+            // === 4. ŚRODKI TRANSPORTU (etapy 31–40) ===
             {
                 type: "visual",
                 category: "Środki transportu · Naczepy",
@@ -429,3 +871,339 @@ const questions = [
                 points: 15
             }
         ];
+
+        let selectedTeam = null, currentQ = 0, score = 0, startTime = 0, timerId = null;
+        let hintUsed = false, matchedPairs = 0, selectedLeft = null;
+        let rankingPollId = null, liveRankingCache = [];
+
+        function applyAssets() {
+            const bind = (id, src, fallbackLabel) => {
+                const el = document.getElementById(id);
+                el.onerror = () => { el.onerror = null; el.src = svgFallback(fallbackLabel); };
+                el.src = src;
+            };
+            bind("img-sleigh", ASSETS.sleigh, "Sanie");
+            bind("img-tree", ASSETS.tree, "Choinka");
+            bind("img-elf", ASSETS.elf, "Elf");
+            bind("img-board", ASSETS.board, "Plansza");
+        }
+
+        function createSnow() {
+            for (let i = 0; i < 35; i++) {
+                const f = document.createElement("div");
+                f.className = "snowflake";
+                f.textContent = "❄";
+                f.style.left = Math.random() * 100 + "vw";
+                f.style.animationDuration = (6 + Math.random() * 6) + "s";
+                f.style.opacity = (0.35 + Math.random() * 0.65).toFixed(2);
+                f.style.fontSize = (10 + Math.random() * 14) + "px";
+                document.body.appendChild(f);
+            }
+        }
+
+        function buildBoard() {
+            const wrap = document.getElementById("board-wrap");
+            const pathEl = document.getElementById("board-path");
+            pathEl.setAttribute("points", boardCoords.map(([x, y]) => `${x * 10},${y * 7.5}`).join(" "));
+
+            boardCoords.forEach(([x, y], idx) => {
+                const node = document.createElement("div");
+                node.className = "board-node";
+                node.id = `node-${idx}`;
+                node.style.left = x + "%";
+                node.style.top = y + "%";
+                node.textContent = idx + 1;
+                wrap.appendChild(node);
+            });
+            renderLegend();
+        }
+
+        function renderLegend(rowsOverride = null) {
+            const legend = document.getElementById("board-legend");
+            const rows = rowsOverride || liveRankingCache ||
+                JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4_gs_cache")) ||
+                JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4")) || [];
+
+            legend.innerHTML = teams.map(t => {
+                const best = rows.filter(r => r.team === t).sort((a, b) => b.score - a.score)[0];
+                const active = t === selectedTeam ? "active" : "";
+                return `<div class="legend-chip ${active}">${t}${best ? ` (${best.score} pkt)` : ""}</div>`;
+            }).join("");
+        }
+
+        function moveMarker(stepIndex) {
+            const marker = document.getElementById("team-marker");
+            const clamped = Math.min(Math.max(stepIndex, 0), boardCoords.length - 1);
+            const [x, y] = boardCoords[clamped];
+            marker.style.left = x + "%";
+            marker.style.top = y + "%";
+            marker.textContent = `${selectedTeam || "DRUŻYNA"} · ${clamped + 1}`;
+
+            document.querySelectorAll(".board-node").forEach((n, i) => {
+                n.classList.remove("done", "current");
+                if (i < clamped) n.classList.add("done");
+                if (i === clamped) n.classList.add("current");
+            });
+            document.getElementById("progress-pill").textContent = `Pole: ${clamped + 1} / ${questions.length}`;
+        }
+
+        function initTeams() {
+            const container = document.getElementById("teams-container");
+            teams.forEach(t => {
+                const card = document.createElement("div");
+                card.className = "team-card";
+                card.textContent = t;
+                card.onclick = () => {
+                    document.querySelectorAll(".team-card").forEach(c => c.classList.remove("selected"));
+                    card.classList.add("selected");
+                    selectedTeam = t;
+                    document.getElementById("team-marker").textContent = t;
+                    renderLegend();
+                };
+                container.appendChild(card);
+            });
+        }
+
+        function startQuiz() {
+            if (!selectedTeam) { alert("Wybierz drużynę!"); return; }
+            ["screen-start","screen-end","screen-ranking"].forEach(id => document.getElementById(id).classList.add("hidden"));
+            document.getElementById("screen-quiz").classList.remove("hidden");
+            document.getElementById("current-team-display").textContent = selectedTeam;
+
+            currentQ = 0; score = 0; startTime = Date.now();
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                document.getElementById("time-elapsed").textContent = Math.floor((Date.now() - startTime) / 1000);
+            }, 1000);
+            loadQuestion();
+        }
+
+        function useHint() {
+            if (hintUsed) return;
+            hintUsed = true;
+            score = Math.max(0, score - 2);
+            document.getElementById("current-score").textContent = score;
+            const box = document.getElementById("hint-text");
+            box.textContent = "Elf podpowiada: " + questions[currentQ].hint;
+            box.classList.remove("hidden");
+            document.getElementById("hint-btn").disabled = true;
+        }
+
+        function loadQuestion() {
+            hintUsed = false;
+            moveMarker(currentQ);
+            document.getElementById("current-score").textContent = score;
+            document.getElementById("feedback").textContent = "";
+            document.getElementById("next-btn").classList.add("hidden");
+            document.getElementById("hint-text").classList.add("hidden");
+            document.getElementById("hint-btn").disabled = false;
+
+            const q = questions[currentQ];
+            document.getElementById("q-category").textContent = `Etap ${currentQ + 1}/${questions.length} · ${q.category}`;
+            document.getElementById("q-content").innerHTML = `<p>${q.question}</p>` + (q.visualHTML || "");
+
+            const inter = document.getElementById("q-interaction");
+            inter.innerHTML = "";
+
+            if (q.type === "abcd" || q.type === "visual") {
+                const grid = document.createElement("div"); grid.className = "options-grid";
+                q.options.forEach((opt, i) => {
+                    const btn = document.createElement("button");
+                    btn.className = "option-btn"; btn.textContent = opt;
+                    btn.onclick = () => checkABCD(i, q.answer, q.points, btn);
+                    grid.appendChild(btn);
+                });
+                inter.appendChild(grid);
+            } else if (q.type === "match") {
+                matchedPairs = 0; selectedLeft = null;
+                const wrap = document.createElement("div"); wrap.className = "match-container";
+                const leftCol = document.createElement("div"); leftCol.className = "match-col";
+                const rightCol = document.createElement("div"); rightCol.className = "match-col";
+                const shuffled = [...q.pairs].sort(() => Math.random() - 0.5);
+
+                q.pairs.forEach((p, idx) => {
+                    const el = document.createElement("div");
+                    el.className = "match-item"; el.textContent = p.left; el.dataset.pair = idx;
+                    el.onclick = () => {
+                        leftCol.querySelectorAll(".match-item").forEach(x => x.classList.remove("active"));
+                        el.classList.add("active"); selectedLeft = el;
+                    };
+                    leftCol.appendChild(el);
+                });
+                shuffled.forEach(p => {
+                    const origIdx = q.pairs.findIndex(x => x.right === p.right);
+                    const el = document.createElement("div");
+                    el.className = "match-item"; el.textContent = p.right; el.dataset.pair = origIdx;
+                    el.onclick = () => {
+                        if (!selectedLeft) return;
+                        if (selectedLeft.dataset.pair === el.dataset.pair) {
+                            selectedLeft.classList.remove("active"); selectedLeft.classList.add("matched");
+                            el.classList.add("matched"); selectedLeft = null;
+                            if (++matchedPairs === q.pairs.length) {
+                                score += q.points;
+                                showFeedback(`Połączono poprawnie! +${q.points} pkt`, "#2ecc71");
+                            }
+                        } else {
+                            selectedLeft.classList.remove("active"); selectedLeft = null;
+                            showFeedback("Błędna para — spróbujcie ponownie.", "#ff6b6b");
+                        }
+                    };
+                    rightCol.appendChild(el);
+                });
+                wrap.appendChild(leftCol); wrap.appendChild(rightCol);
+                inter.appendChild(wrap);
+            } else if (q.type === "erp_fill") {
+                const form = document.createElement("div"); form.className = "wms-form";
+                form.innerHTML = "<b>PANEL WMS / ERP</b>";
+                q.fields.forEach(f => {
+                    form.innerHTML += `<label>${f.label}</label><input type="text" id="erp-${f.id}">`;
+                });
+                const btn = document.createElement("button");
+                btn.className = "btn btn-green"; btn.textContent = "Zatwierdź dokument";
+                btn.onclick = () => {
+                    const ok = q.fields.every(f => document.getElementById("erp-" + f.id).value.trim().toUpperCase() === f.expected.toUpperCase());
+                    if (ok) { score += q.points; showFeedback(`Zaksięgowano! +${q.points} pkt`, "#2ecc71"); }
+                    else showFeedback("Sprawdź pola dokumentu WMS/ERP.", "#ff6b6b");
+                };
+                form.appendChild(btn);
+                inter.appendChild(form);
+            }
+        }
+
+        function checkABCD(sel, ans, pts, btn) {
+            document.querySelectorAll(".option-btn").forEach(b => b.disabled = true);
+            if (sel === ans) { btn.classList.add("correct"); score += pts; showFeedback(`Brawo! +${pts} pkt`, "#2ecc71"); }
+            else { btn.classList.add("wrong"); document.querySelectorAll(".option-btn")[ans].classList.add("correct"); showFeedback("Niepoprawna odpowiedź.", "#ff6b6b"); }
+        }
+
+        function showFeedback(msg, color) {
+            const fb = document.getElementById("feedback");
+            fb.textContent = msg; fb.style.color = color;
+            document.getElementById("current-score").textContent = score;
+            document.getElementById("next-btn").classList.remove("hidden");
+        }
+
+        function nextQuestion() {
+            if (++currentQ < questions.length) loadQuestion();
+            else finishQuiz();
+        }
+
+        function finishQuiz() {
+            clearInterval(timerId);
+            moveMarker(questions.length - 1);
+            const totalTime = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById("screen-quiz").classList.add("hidden");
+            document.getElementById("screen-end").classList.remove("hidden");
+            document.getElementById("end-team").textContent = selectedTeam;
+            document.getElementById("end-score").textContent = score;
+            document.getElementById("end-time").textContent = totalTime;
+            saveScore(selectedTeam, score, totalTime);
+        }
+
+        function fetchRankingFromSheetsJSONP() {
+            return new Promise((resolve, reject) => {
+                const cbName = "gsRankingCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+                const script = document.createElement("script");
+                const timeout = setTimeout(() => { cleanup(); reject(new Error("Timeout")); }, 8000);
+                function cleanup() {
+                    clearTimeout(timeout);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+                window[cbName] = (data) => {
+                    cleanup();
+                    if (data && Array.isArray(data.rows)) resolve(data.rows);
+                    else reject(new Error("Format"));
+                };
+                const sep = GOOGLE_SHEET_URL.includes("?") ? "&" : "?";
+                script.src = `${GOOGLE_SHEET_URL}${sep}callback=${cbName}&t=${Date.now()}`;
+                script.onerror = () => { cleanup(); reject(new Error("JSONP error")); };
+                document.body.appendChild(script);
+            });
+        }
+
+        function renderRankingRows(rows) {
+            const sorted = [...rows].sort((a, b) => (b.score - a.score) || (a.time - b.time));
+            const tbody = document.getElementById("ranking-body");
+            if (!tbody) return;
+            tbody.innerHTML = sorted.length
+                ? sorted.map((r, i) => {
+                    const medal = i === 0 ? "🥇 " : i === 1 ? "🥈 " : i === 2 ? "🥉 " : "";
+                    return `<tr><td>${medal}${i + 1}</td><td>${r.team}</td><td><b>${r.score}</b></td><td>${r.time}s</td></tr>`;
+                  }).join("")
+                : `<tr><td colspan="4" style="text-align:center; color:#cbd5e1;">Brak zapisanych wyników w arkuszu.</td></tr>`;
+        }
+
+        async function fetchLiveRanking(showSpinner = false) {
+            const statusEl = document.getElementById("ranking-sync-status");
+            if (showSpinner && statusEl) statusEl.textContent = "Odświeżanie z Google Sheets...";
+            try {
+                const rows = await fetchRankingFromSheetsJSONP();
+                liveRankingCache = rows;
+                localStorage.setItem("xmas_logistics_ranking_v4_gs_cache", JSON.stringify(rows));
+                renderRankingRows(rows);
+                renderLegend(rows);
+                if (statusEl) statusEl.textContent = `✅ Na żywo z Google Sheets (${new Date().toLocaleTimeString("pl-PL")})`;
+            } catch {
+                const fallback = liveRankingCache.length ? liveRankingCache :
+                    (JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4_gs_cache")) ||
+                     JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4")) || []);
+                renderRankingRows(fallback);
+                renderLegend(fallback);
+                if (statusEl) statusEl.textContent = "⚠️ Brak połączenia z GS — kopia lokalna";
+            }
+        }
+
+        function saveScore(team, pts, time) {
+            const rows = JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4")) || [];
+            rows.push({ team, score: pts, time });
+            localStorage.setItem("xmas_logistics_ranking_v4", JSON.stringify(rows));
+
+            const status = document.getElementById("gs-status");
+            status.textContent = "Wysyłanie wyniku do Google Sheets...";
+            fetch(GOOGLE_SHEET_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ team, score: pts, time })
+            })
+            .then(() => {
+                status.textContent = "✅ Wynik wysłany do Google Sheets — aktualizuję ranking...";
+                setTimeout(() => fetchLiveRanking(false), 1200);
+            })
+            .catch(() => {
+                status.textContent = "⚠️ Błąd wysyłki do GS — zapisano tylko lokalnie.";
+                renderLegend();
+            });
+        }
+
+        function showRanking() {
+            ["screen-start","screen-quiz","screen-end"].forEach(id => document.getElementById(id).classList.add("hidden"));
+            document.getElementById("screen-ranking").classList.remove("hidden");
+            fetchLiveRanking(true);
+            clearInterval(rankingPollId);
+            rankingPollId = setInterval(() => fetchLiveRanking(false), 10000);
+        }
+
+        function backToStart() {
+            clearInterval(rankingPollId);
+            document.getElementById("screen-ranking").classList.add("hidden");
+            document.getElementById("screen-start").classList.remove("hidden");
+        }
+
+        function clearLocalRanking() {
+            localStorage.removeItem("xmas_logistics_ranking_v4");
+            localStorage.removeItem("xmas_logistics_ranking_v4_gs_cache");
+            liveRankingCache = [];
+            renderLegend([]);
+            renderRankingRows([]);
+        }
+
+        applyAssets();
+        createSnow();
+        initTeams();
+        buildBoard();
+        fetchLiveRanking(false);
+    </script>
+</body>
+</html>
