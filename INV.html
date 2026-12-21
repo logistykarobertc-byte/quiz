@@ -635,10 +635,10 @@
                 </svg>
             </div>
 
-            <span class="badge-top">Poziom: 1. klasa • Obsługa magazynów (SPL.01)</span>
+            <span class="badge-top">Poziom: średni (1. klasa) • Obsługa magazynów (SPL.01)</span>
             <h1 class="start-title">Quiz: Metody inwentaryzacji</h1>
             <p class="start-desc">
-                Prosty i przyjemny sprawdzian z <strong>3 metod inwentaryzacji</strong> (spis z natury, uzgodnienie sald, weryfikacja dokumentów) oraz podstawowych pojęć magazynowych.
+                Sprawdzian skupiony na <strong>metodach inwentaryzacji</strong> (spis z natury, uzgodnienie sald, weryfikacja dokumentów), doborze metod do składników majątku, sytuacjach magazynowych oraz podstawowych różnicach.
             </p>
 
             <div class="info-grid">
@@ -652,7 +652,7 @@
                     </div>
                     <div>
                         <div class="info-label">Liczba pytań</div>
-                        <div class="info-value">16 pytań</div>
+                        <div class="info-value">20 pytań</div>
                     </div>
                 </div>
                 <div class="info-card">
@@ -675,8 +675,8 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="info-label">Wyjaśnienia</div>
-                        <div class="info-value">Prosty język + SVG</div>
+                        <div class="info-label">Tryb</div>
+                        <div class="info-value">Kategorie + SVG</div>
                     </div>
                 </div>
             </div>
@@ -691,8 +691,8 @@
             <header class="quiz-header">
                 <div class="header-row">
                     <div class="header-left">
-                        <span id="question-counter" class="counter">Pytanie 1 z 16</span>
-                        <span id="live-score" class="live-score">Wynik: 0</span>
+                        <span id="question-counter" class="counter">Pytanie 1 z 20</span>
+                        <span id="live-score" class="live-score">Wynik: 0 / 0 (0%)</span>
                     </div>
                     <div id="timer-box" class="timer-box">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -710,6 +710,9 @@
             <div class="quiz-body">
                 <div id="illustration-container" class="svg-wrap hidden"></div>
 
+                <div style="margin-bottom: 10px;">
+                    <span id="question-category" class="badge-top" style="margin-bottom: 0;">Kategoria</span>
+                </div>
                 <h2 id="question-text" class="question-text">Ładowanie pytania...</h2>
 
                 <div id="options-container" class="options-list"></div>
@@ -741,7 +744,7 @@
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-label">Punkty</div>
-                    <div id="score-points" class="stat-value">0 / 16</div>
+                    <div id="score-points" class="stat-value">0 / 20</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-label">Wynik</div>
@@ -754,8 +757,11 @@
             </div>
 
             <div class="result-actions">
+                <button id="restart-btn" class="btn btn-dark" type="button">
+                    Rozwiąż ponownie
+                </button>
                 <button id="shuffle-restart-btn" class="btn btn-primary" type="button">
-                    Przetasuj i zagraj jeszcze raz
+                    Przetasuj i rozwiąż
                 </button>
                 <button id="toggle-summary-btn" class="btn btn-outline" type="button">
                     Pokaż wszystkie odpowiedzi
@@ -813,6 +819,8 @@
                         '<text x="50" y="76" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#1e293b">Firma A (wysyla prosbe)</text>' +
                         '<rect x="50" y="90" width="218" height="26" rx="5" fill="#f1f5f9"/>' +
                         '<text x="60" y="107" font-family="Arial, sans-serif" font-size="11" fill="#334155">Czy kwota 5 000 zl sie zgadza?</text>' +
+                        '<circle cx="242" cy="144" r="14" fill="none" stroke="#1d4ed8" stroke-width="2"/>' +
+                        '<text x="225" y="148" font-family="Arial, sans-serif" font-size="8" font-weight="bold" fill="#1d4ed8">PIECZEC</text>' +
                         '<text x="50" y="148" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#1d4ed8">Odcinek A</text>' +
                         '<path d="M296 95 L344 95 M334 85 L344 95 L334 105" stroke="#1d4ed8" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
                         '<rect x="356" y="22" width="250" height="146" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>' +
@@ -845,212 +853,276 @@
                         '<path d="M469 86 L480 97 L503 72" stroke="#059669" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
                         '</svg>';
                 }
-                if (type === "cash") {
+                if (type === "silo") {
                     return '<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">' +
-                        '<rect width="640" height="190" fill="#f0fdf4"/>' +
-                        '<rect x="85" y="42" width="230" height="106" rx="10" fill="#16a34a" stroke="#166534" stroke-width="4"/>' +
-                        '<rect x="102" y="56" width="196" height="78" rx="6" fill="#dcfce7"/>' +
-                        '<circle cx="200" cy="95" r="28" fill="#16a34a"/>' +
-                        '<text x="172" y="103" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#ffffff">PLN</text>' +
-                        '<circle cx="400" cy="108" r="36" fill="#eab308" stroke="#a16207" stroke-width="4"/>' +
-                        '<text x="382" y="116" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#713f12">5</text>' +
-                        '<circle cx="475" cy="92" r="32" fill="#facc15" stroke="#a16207" stroke-width="4"/>' +
-                        '<text x="459" y="100" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#713f12">2</text>' +
-                        '<circle cx="540" cy="118" r="28" fill="#fde047" stroke="#a16207" stroke-width="4"/>' +
-                        '<text x="528" y="125" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#713f12">1</text>' +
+                        '<rect width="640" height="190" fill="#fefce8"/>' +
+                        '<path d="M120 55 Q185 18 250 55 L250 142 L120 142 Z" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>' +
+                        '<path d="M124 85 L246 85 L246 140 L124 140 Z" fill="#f59e0b" opacity="0.85"/>' +
+                        '<text x="155" y="118" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#451a03">SILOS</text>' +
+                        '<rect x="135" y="142" width="12" height="24" fill="#475569"/>' +
+                        '<rect x="223" y="142" width="12" height="24" fill="#475569"/>' +
+                        '<rect x="355" y="42" width="190" height="124" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>' +
+                        '<rect x="375" y="58" width="150" height="44" rx="6" fill="#0f172a"/>' +
+                        '<text x="396" y="87" font-family="monospace" font-size="22" font-weight="bold" fill="#34d399">14.20 t</text>' +
+                        '<text x="378" y="126" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#475569">WAGA MAGAZYNOWA</text>' +
+                        '<circle cx="508" cy="144" r="7" fill="#059669"/>' +
                         '</svg>';
                 }
                 return "";
             }
 
-            /* ========== 16 PROSTYCH PYTAŃ (POZIOM: 1. KLASA) ========== */
+            /* ========== 20 PYTAŃ (POZIOM ŚREDNI: 1. KLASA SPL.01) ========== */
             var baseQuizData = [
                 {
+                    category: "Spis z natury",
                     illustration: "warehouse",
-                    question: "Na czym polega spis z natury w magazynie?",
+                    question: "Zespół spisowy liczy opakowania i narzędzia na regałach, ale nie ma przy tym osoby materialnie odpowiedzialnej ani jej oświadczenia. Co jest największym błędem organizacyjnym?",
                     options: [
-                        "Na wysłaniu e-maila do banku",
-                        "Na fizycznym policzeniu, zważeniu lub zmierzeniu towarów",
-                        "Na sprawdzeniu wyłącznie starych umów w segregatorze",
-                        "Na zakupie nowego programu komputerowego"
-                    ],
-                    correct: 1,
-                    explanation: "Spis z natury to po prostu policzenie, zważenie lub zmierzenie tego, co faktycznie stoi na półkach w magazynie."
-                },
-                {
-                    illustration: "warehouse",
-                    question: "Ile mamy głównych metod inwentaryzacji?",
-                    options: [
-                        "Dwie",
-                        "Trzy",
-                        "Pięć",
-                        "Dziesięć"
-                    ],
-                    correct: 1,
-                    explanation: "Są trzy podstawowe metody: spis z natury, uzgodnienie sald (potwierdzenie sald) oraz weryfikacja dokumentów."
-                },
-                {
-                    illustration: "cash",
-                    question: "Jaką metodą sprawdzamy, ile pieniędzy (gotówki) jest naprawdę w kasie firmy?",
-                    options: [
-                        "Spisem z natury (przeliczeniem banknotów i monet)",
-                        "Uzgodnieniem sald z klientem",
-                        "Weryfikacją faktur z zeszłego roku",
-                        "Nie trzeba ich liczyć"
+                        "Brak udziału i oświadczenia osoby odpowiedzialnej za mienie",
+                        "Użycie długopisu zamiast ołówka na arkuszu",
+                        "Podzielenie magazynu na strefy",
+                        "Sprawdzenie stanu jakościowego towarów"
                     ],
                     correct: 0,
-                    explanation: "Gotówkę w kasie można wziąć do ręki i policzyć, dlatego sprawdzamy ją metodą spisu z natury."
+                    explanation: "Spis z natury powinien odbywać się z udziałem osoby materialnie odpowiedzialnej oraz po pobraniu jej oświadczeń, aby uniknąć sporów o różnice."
                 },
                 {
+                    category: "Uzgodnienie sald",
                     illustration: "balance",
-                    question: "Na czym polega metoda uzgodnienia sald (potwierdzenia sald)?",
+                    question: "Firma ma na rachunku bankowym 84 500 zł. Która metoda inwentaryzacji jest właściwa dla tego składnika?",
                     options: [
-                        "Na ważeniu towaru na wadze paletowej",
-                        "Na zapytaniu banku lub innej firmy, czy kwota w naszych papierach zgadza się z ich danymi",
-                        "Na wyrzuceniu starych faktur",
-                        "Na liczeniu kartonów w nocy"
-                    ],
-                    correct: 1,
-                    explanation: "Uzgodnienie sald to wzajemne potwierdzenie na piśmie z bankiem albo kontrahentem, czy kwoty pieniędzy lub długów się zgadzają."
-                },
-                {
-                    illustration: "documents",
-                    question: "Firma kupiła program komputerowy (licencję). Nie da się go położyć na wadze ani policzyć na półce. Jaką metodę wybierzemy?",
-                    options: [
-                        "Spis z natury",
-                        "Weryfikację dokumentów (porównanie danych księgowych z dokumentami)",
-                        "Liczenie sztuk na regale",
-                        "Inwentaryzację towarów sypkich"
-                    ],
-                    correct: 1,
-                    explanation: "Rzeczy, których nie można dotknąć ani policzyć (np. licencje czy programy), sprawdzamy w dokumentach – np. w umowie i fakturze."
-                },
-                {
-                    question: "Co to jest stan faktyczny?",
-                    options: [
-                        "Liczba towarów zapisana w komputerze",
-                        "Rzeczywista ilość towarów, którą faktycznie policzyliśmy w magazynie",
-                        "Ilość towarów, którą planujemy kupić za miesiąc",
-                        "Cena brutto jednego kartonu"
-                    ],
-                    correct: 1,
-                    explanation: "Stan faktyczny to prawda z magazynu – dokładnie tyle sztuk, ile faktycznie stoi na regałach."
-                },
-                {
-                    question: "Co to jest stan ewidencyjny?",
-                    options: [
-                        "Ilość towarów wynikająca z dokumentów lub systemu magazynowego",
-                        "Ilość zepsutych palet za magazynem",
-                        "Liczba pracowników na zmianie",
-                        "Temperatura na hali"
-                    ],
-                    correct: 0,
-                    explanation: "Stan ewidencyjny to liczba zapisana w dokumentach lub w komputerze (programie magazynowym)."
-                },
-                {
-                    illustration: "warehouse",
-                    question: "W komputerze pisze, że mamy 100 kartonów. Policzyliśmy je na regale i wyszło 95 kartonów. Jak nazywa się ta różnica (5 kartonów)?",
-                    options: [
-                        "Nadwyżka",
-                        "Niedobór",
-                        "Zapas maksymalny",
-                        "Rabat"
-                    ],
-                    correct: 1,
-                    explanation: "Gdy w magazynie jest mniej towaru niż w komputerze (95 < 100), mówimy, że mamy niedobór."
-                },
-                {
-                    illustration: "warehouse",
-                    question: "W systemie mamy 40 sztuk towaru, a po policzeniu na półce okazało się, że jest 43 sztuki. Co to jest?",
-                    options: [
-                        "Niedobór",
-                        "Szkoda",
-                        "Nadwyżka",
-                        "Strata całkowita"
-                    ],
-                    correct: 2,
-                    explanation: "Gdy faktycznie jest więcej towaru niż wynika z komputera (43 > 40), mówimy, że mamy nadwyżkę."
-                },
-                {
-                    illustration: "warehouse",
-                    question: "Do jakiego dokumentu pracownicy wpisują policzone ilości towarów podczas spisu z natury?",
-                    options: [
-                        "Do listu przewozowego",
-                        "Do arkusza spisu z natury (arkusza spisowego)",
-                        "Do umowy o pracę",
-                        "Do faktury zaliczkowej"
-                    ],
-                    correct: 1,
-                    explanation: "Wyniki liczenia, ważenia lub mierzenia towarów wpisuje się zawsze do arkusza spisu z natury."
-                },
-                {
-                    illustration: "balance",
-                    question: "Który z tych składników sprawdzimy metodą uzgodnienia sald z bankiem?",
-                    options: [
-                        "Pieniądze leżące na koncie bankowym firmy",
-                        "Kartony na wysokim regale",
-                        "Wózek widłowy na hali",
-                        "Monety w portfelu kasjera"
-                    ],
-                    correct: 0,
-                    explanation: "Stan pieniędzy na rachunku bankowym potwierdzamy z bankiem – czyli metodą uzgodnienia sald."
-                },
-                {
-                    illustration: "documents",
-                    question: "Jaką metodą najlepiej sprawdzić działkę (grunt), na której stoi magazyn?",
-                    options: [
-                        "Policzysz ją ręcznie jak jabłka",
-                        "Weryfikacją dokumentów (np. sprawdzając akt notarialny i księgi)",
-                        "Zważysz ją na wadze samochodowej",
-                        "Wyślesz prośbę o potwierdzenie do sklepu obok"
-                    ],
-                    correct: 1,
-                    explanation: "Gruntów nie da się policzyć na sztuki ani zważyć – sprawdza się je poprzez weryfikację odpowiednich dokumentów."
-                },
-                {
-                    question: "Która metoda jest najczęściej używana przez magazynierów do sprawdzania towarów, opakowań i materiałów na regałach?",
-                    options: [
-                        "Spis z natury",
+                        "Spis z natury w oddziale banku",
                         "Uzgodnienie sald z bankiem",
-                        "Weryfikacja dokumentów bez wchodzenia na halę",
-                        "Losowanie"
+                        "Szacunek na podstawie średniej z roku",
+                        "Wyłącznie protokół kompensaty"
                     ],
-                    correct: 0,
-                    explanation: "W zwykłym magazynie najczęściej używa się spisu z natury, bo towary i opakowania można łatwo policzyć lub zważyć."
+                    correct: 1,
+                    explanation: "Środki pieniężne na rachunkach bankowych inwentaryzuje się drogą uzgodnienia (potwierdzenia) sald z bankiem."
                 },
                 {
-                    question: "W magazynie kończy się zmiana pokoleń – stary kierownik przekazuje magazyn nowemu. Jaki rodzaj inwentaryzacji robi się w takiej sytuacji?",
+                    category: "Weryfikacja",
+                    illustration: "documents",
+                    question: "Magazyn korzysta z licencji na system WMS. Dlaczego nie stosuje się tu spisu z natury?",
                     options: [
-                        "Zdawczo-odbiorczą",
-                        "Roczną",
-                        "Cykliczną",
-                        "Nie robi się żadnej"
+                        "Bo programy komputerowe nie podlegają inwentaryzacji",
+                        "Bo to wartość niematerialna i prawna – sprawdza się ją w dokumentach",
+                        "Bo licencje zawsze wycenia się metodą kompensaty",
+                        "Bo uzgodnienie sald wystarcza dla każdego oprogramowania"
                     ],
-                    correct: 0,
-                    explanation: "Gdy jedna osoba oddaje magazyn, a druga go przejmuje, robi się inwentaryzację zdawczo-odbiorczą."
+                    correct: 1,
+                    explanation: "Wartości niematerialne i prawne (np. licencje) weryfikuje się przez porównanie zapisów księgowych z umową, fakturą i dokumentacją."
                 },
                 {
-                    question: "W nocy pękła rura i zalała część kartonów w magazynie. Jaki rodzaj inwentaryzacji przeprowadza się po takim zdarzeniu?",
+                    category: "Sytuacja",
+                    illustration: "silo",
+                    question: "W dużym silosie znajduje się cement luzem. Dokładne przeliczenie na sztuki jest niemożliwe, a waga samochodowa jest chwilowo niesprawna. Jakie podejście pomoże ustalić stan?",
                     options: [
-                        "Nadzwyczajną",
-                        "Kwartalną",
-                        "Półroczną",
-                        "Planowaną od zeszłego roku"
+                        "Inwentaryzacja szacunkowa (np. pomiar objętości i przeliczenie na masę)",
+                        "Wpisanie zera do arkusza spisowego",
+                        "Potwierdzenie salda u kierowcy",
+                        "Pominięcie silosu do kolejnego roku"
                     ],
                     correct: 0,
-                    explanation: "Po wypadku losowym (zalanie, pożar, kradzież) przeprowadza się inwentaryzację nadzwyczajną."
+                    explanation: "Gdy dokładne ustalenie ilości jest utrudnione, stosuje się szacowanie (np. pomiar objętości/gęstości), a następnie weryfikuje dane."
                 },
                 {
-                    illustration: "cash",
-                    question: "Klient jest nam winien 5 000 zł za wysłany towar. Kto wysyła pismo z prośbą o potwierdzenie salda?",
+                    category: "Uzgodnienie sald",
+                    illustration: "balance",
+                    question: "Klient otrzymał wezwanie do potwierdzenia salda na 15 000 zł, ale w swoich księgach widzi tylko 12 000 zł. Co powinien zrobić?",
                     options: [
-                        "Nasza firma (czyli ta, której należą się pieniądze)",
-                        "Kierowca ciężarówki",
-                        "Ochroniarz na bramie",
-                        "Nikt – czeka się 10 lat"
+                        "Zignorować pismo, bo termin minie sam",
+                        "Wskazać niezgodność i przesłać specyfikację transakcji wyjaśniającą różnicę",
+                        "Zaksięgować automatycznie 15 000 zł bez sprawdzania faktur",
+                        "Wystawić arkusz spisu z natury na kwotę 3 000 zł"
+                    ],
+                    correct: 1,
+                    explanation: "W razie rozbieżności kontrahent nie potwierdza salda bez zastrzeżeń, lecz opisuje powód różnicy i dołącza zestawienie dokumentów."
+                },
+                {
+                    category: "Weryfikacja",
+                    illustration: "documents",
+                    question: "Który z poniższych składników najtrafniej przypisać do weryfikacji dokumentów (porównania danych księgowych z dokumentacją)?",
+                    options: [
+                        "Gotówka w kasie podręcznej",
+                        "Należności sporne i wątpliwe oraz grunty",
+                        "Towary handlowe na paletach",
+                        "Opakowania zwrotne w magazynie"
+                    ],
+                    correct: 1,
+                    explanation: "Grunty, należności sporne i wątpliwe czy zobowiązania publicznoprawne bada się metodą weryfikacji dokumentów."
+                },
+                {
+                    category: "Spis z natury",
+                    question: "Podczas spisu z natury zespół zauważył kartony z zamokniętym towarem. Co należy zrobić na arkuszu spisowym?",
+                    options: [
+                        "Wpisać ilość i zaznaczyć w uwagach uszkodzenie / obniżoną przydatność",
+                        "Wyrzucić kartony przed końcem spisu bez wpisu",
+                        "Pominąć je, bo nie są pełnowartościowe",
+                        "Zaliczyć je na konto uzgodnienia sald"
                     ],
                     correct: 0,
-                    explanation: "Prośbę o potwierdzenie salda wysyła firma, która czeka na zapłatę (wierzyciel), aby mieć pewność, że dług się zgadza."
+                    explanation: "Spis z natury służy także ocenie jakości i przydatności – uszkodzenia odnotowuje się, aby później prawidłowo je wycenić lub rozliczyć."
+                },
+                {
+                    category: "Sytuacja",
+                    illustration: "warehouse",
+                    question: "W systemie magazynowym widnieje 240 szt. śrub M8, a po przeliczeniu na regale jest 232 szt. Jaką różnicę stwierdzono?",
+                    options: [
+                        "Nadwyżkę 8 szt.",
+                        "Niedobór 8 szt.",
+                        "Kompensatę 232 szt.",
+                        "Brak różnicy"
+                    ],
+                    correct: 1,
+                    explanation: "Stan faktyczny (232) jest niższy od ewidencyjnego (240), więc wystąpił niedobór 8 sztuk."
+                },
+                {
+                    category: "Uzgodnienie sald",
+                    question: "W jakiej sytuacji stosuje się uzgodnienie sald dla powierzonego mienia?",
+                    options: [
+                        "Gdy własne opakowania lub materiały przechowuje u siebie kontrahent",
+                        "Gdy wózek widłowy stoi na placu manewrowym",
+                        "Gdy pracownik pobiera rękawice robocze z szafki",
+                        "Gdy księgowa sprawdza podatek VAT"
+                    ],
+                    correct: 0,
+                    explanation: "Powierzone innym podmiotom własne składniki aktywów można potwierdzać w drodze uzgodnienia sald z przechowawcą."
+                },
+                {
+                    category: "Weryfikacja",
+                    question: "Dlaczego zobowiązania wobec urzędu skarbowego (zobowiązania publicznoprawne) bada się weryfikacją, a nie potwierdzeniem salda?",
+                    options: [
+                        "Bo urząd nie wystawia deklaracji",
+                        "Bo podstawą są decyzje, deklaracje i przelewy w dokumentacji, a nie standardowe uzgodnienie jak z kontrahentem",
+                        "Bo zobowiązania publicznoprawne liczy się na wadze",
+                        "Bo nie podlegają one żadnej kontroli"
+                    ],
+                    correct: 1,
+                    explanation: "Rozrachunki publicznoprawne weryfikuje się przez porównanie ewidencji z deklaracjami, decyzjami i potwierdzeniami zapłaty."
+                },
+                {
+                    category: "Spis z natury",
+                    question: "Który zestaw składników podlega w typowym przedsiębiorstwie spisowi z natury?",
+                    options: [
+                        "Gotówka w kasie, weksle/papiery wartościowe w formie materialnej, zapasy",
+                        "Środki na rachunku bankowym, licencje, grunty",
+                        "Należności sporne, zobowiązania podatkowe, wartości niematerialne",
+                        "Wyłącznie pożyczki udzielone bankom"
+                    ],
+                    correct: 0,
+                    explanation: "Spis z natury obejmuje m.in. gotówkę w kasie, materialne papiery wartościowe, materiały, towary i środki trwałe."
+                },
+                {
+                    category: "Sytuacja",
+                    illustration: "documents",
+                    question: "W magazynie brakuje 10 szt. artykułu X, ale jednocześnie jest nadwyżka 10 szt. bardzo podobnego artykułu Y u tego samego magazyniera. Co może mieć zastosowanie?",
+                    options: [
+                        "Kompensata (po wyjaśnieniu przyczyn i spełnieniu warunków)",
+                        "Automatyczne umorzenie bez protokołu",
+                        "Uzgodnienie sald z dostawcą",
+                        "Zmiana metody na szacunkową"
+                    ],
+                    correct: 0,
+                    explanation: "Kompensata polega na rozliczeniu niedoboru nadwyżką – dotyczy m.in. tej samej osoby odpowiedzialnej i podobnych składników (zasada mniejszej ilości i ceny)."
+                },
+                {
+                    category: "Uzgodnienie sald",
+                    question: "Kto w typowej transakcji sprzedaży na odroczony termin płatności inicjuje potwierdzenie salda należności?",
+                    options: [
+                        "Sprzedawca (wierzyciel), któremu przysługuje zapłata",
+                        "Firma kurierska dostarczająca paczkę",
+                        "Zespół spisowy z magazynu wyrobów gotowych",
+                        "Urząd celny"
+                    ],
+                    correct: 0,
+                    explanation: "W praktyce to wierzyciel wysyła prośbę o potwierdzenie salda należności, aby kontrahent potwierdził lub zakwestionował kwotę."
+                },
+                {
+                    category: "Sytuacja",
+                    illustration: "silo",
+                    question: "Po ulewie w magazynie stwierdzono niedobór 50 worków nawozu, które uległy rozpuszczeniu. Jak najtrafniej zakwalifikować ten niedobór na etapie wyjaśniania?",
+                    options: [
+                        "Niedobór niezawiniony (zdarzenie losowe)",
+                        "Nadwyżka ewidencyjna",
+                        "Błąd w uzgodnieniu salda bankowego",
+                        "Wartość niematerialna"
+                    ],
+                    correct: 0,
+                    explanation: "Straty wynikające ze zdarzeń losowych (np. zalania, pożaru) zalicza się do niedoborów niezawinionych – po udokumentowaniu okoliczności."
+                },
+                {
+                    category: "Spis z natury",
+                    question: "Co najlepiej zrobić przed rozpoczęciem spisu z natury na wydzielonym polu spisowym?",
+                    options: [
+                        "Uporządkować towar, opisać lokalizacje i wstrzymać nieudokumentowane ruchy magazynowe",
+                        "Wydać z magazynu wszystkie zaległe zamówienia bez dokumentów WZ",
+                        "Usunąć numery z arkuszy spisowych",
+                        "Połączyć dwa różne magazyny w jeden arkusz bez adnotacji"
+                    ],
+                    correct: 0,
+                    explanation: "Przygotowanie pola spisowego i kontrola dokumentów przychodowo-rozchodowych minimalizują pomyłki podczas liczenia."
+                },
+                {
+                    category: "Weryfikacja",
+                    question: "Środek trwały znajduje się w trudno dostępnym miejscu (np. element instalacji pod ziemią). Jaka metoda jest tu najbardziej praktyczna?",
+                    options: [
+                        "Weryfikacja dokumentów (porównanie ewidencji z dokumentacją techniczną i księgową)",
+                        "Codzienne ważenie na wadze paletowej",
+                        "Potwierdzenie salda u sąsiada",
+                        "Brak ujęcia w inwentaryzacji"
+                    ],
+                    correct: 0,
+                    explanation: "Gdy dostęp do środka trwałego jest znacznie utrudniony, stosuje się porównanie danych księgowych z odpowiednimi dokumentami."
+                },
+                {
+                    category: "Sytuacja",
+                    illustration: "warehouse",
+                    question: "Podczas kontroli wyrywkowej po spisie zespół kontrolny stwierdził, że na regale nr 4 wpisano 60 szt., a faktycznie jest 48 szt. Jaki dokument podsumuje tę kontrolę?",
+                    options: [
+                        "Sprawozdanie z kontroli spisu z natury",
+                        "Potwierdzenie salda odcinka A",
+                        "Polisa ubezpieczeniowa",
+                        "Harmonogram dostaw"
+                    ],
+                    correct: 0,
+                    explanation: "Poprawność pracy zespołu spisowego dokumentuje się w sprawozdaniu z kontroli spisu z natury."
+                },
+                {
+                    category: "Uzgodnienie sald",
+                    question: "Który dokument służy do pisemnego potwierdzenia rozrachunków z kontrahentem?",
+                    options: [
+                        "Potwierdzenie salda (zazwyczaj dwuczęściowe – odcinki A i B)",
+                        "Karta gwarancyjna produktu",
+                        "Lista obecności na zmianie",
+                        "Polecenie wyjazdu służbowego"
+                    ],
+                    correct: 0,
+                    explanation: "Potwierdzenie salda zawiera część wysyłaną oraz zwrotną (odcinki A i B), na której kontrahent potwierdza zgodność lub podaje różnice."
+                },
+                {
+                    category: "Spis z natury",
+                    question: "W jakim celu na końcu arkusza spisu z natury widnieją podpisy członków zespołu spisowego i osoby materialnie odpowiedzialnej?",
+                    options: [
+                        "Dla potwierdzenia rzetelności spisu i zamknięcia danej strony/arkusza",
+                        "Wyłącznie jako ozdoba graficzna",
+                        "Aby zastąpić zarządzenie kierownika",
+                        "Aby pominąć wycenę pozycji"
+                    ],
+                    correct: 0,
+                    explanation: "Podpisy potwierdzają prawidłowość przeprowadzenia spisu oraz brak zastrzeżeń (lub pozwalają je formalnie zgłosić)."
+                },
+                {
+                    category: "Sytuacja",
+                    illustration: "silo",
+                    question: "Po zakończeniu spisu z natury i uzgodnień księgowa porównuje stany z ewidencją. Co jest kolejnym logicznym krokiem przed księgowaniem korekt?",
+                    options: [
+                        "Ustalenie różnic, wyjaśnienie ich przyczyn i zaproponowanie sposobu rozliczenia",
+                        "Natychmiastowe skasowanie kartotek magazynowych",
+                        "Ponowne wysłanie tych samych arkuszy bez wyceny",
+                        "Zakończenie pracy bez protokołu"
+                    ],
+                    correct: 0,
+                    explanation: "Różnice trzeba najpierw wycenić, wyjaśnić ich przyczyny (np. błędy PZ/WZ, ubytki, kradzież) i dopiero wtedy rozliczyć w księgach."
                 }
             ];
 
@@ -1060,18 +1132,17 @@
             var quizData = baseQuizData.slice();
             var currentIndex = 0;
             var score = 0;
+            var answeredCount = 0;
             var timeLeft = TOTAL_TIME;
             var timerInterval = null;
             var userAnswers = [];
             var hasAnswered = false;
-
-            /* ========== ELEMENTY DOM ========== */
+            var lastShuffled = false;
             var startScreen = document.getElementById("start-screen");
             var quizScreen = document.getElementById("quiz-screen");
             var resultScreen = document.getElementById("result-screen");
 
-            var startBtn = document.getElementById("start-btn");
-            var nextBtn = document.getElementById("next-btn");
+            var restartBtn = document.getElementById("restart-btn");
             var shuffleRestartBtn = document.getElementById("shuffle-restart-btn");
             var toggleSummaryBtn = document.getElementById("toggle-summary-btn");
 
@@ -1081,6 +1152,7 @@
             var timerBox = document.getElementById("timer-box");
             var timerDisplay = document.getElementById("timer-display");
             var illustrationContainer = document.getElementById("illustration-container");
+            var questionCategory = document.getElementById("question-category");
             var questionText = document.getElementById("question-text");
             var optionsContainer = document.getElementById("options-container");
             var explanationBox = document.getElementById("explanation-box");
@@ -1095,61 +1167,59 @@
             var scorePercent = document.getElementById("score-percent");
             var timeTakenEl = document.getElementById("time-taken");
             var summaryContainer = document.getElementById("summary-container");
-            var summaryList = document.getElementById("summary-list");
-
-            /* ========== FUNKCJE ========== */
-            function formatTime(sec) {
-                var m = Math.floor(sec / 60);
-                var s = sec % 60;
-                return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+            function prepareQuizQuestions(shouldShuffle) {
+                var list = shouldShuffle ? shuffleArray(baseQuizData) : baseQuizData.slice();
+                return list.map(function (item) {
+                    if (!shouldShuffle) {
+                        return {
+                            category: item.category,
+                            illustration: item.illustration,
+                            question: item.question,
+                            options: item.options.slice(),
+                            correct: item.correct,
+                            explanation: item.explanation
+                        };
+                    }
+                    var indexed = item.options.map(function (opt, i) {
+                        return { text: opt, isCorrect: i === item.correct };
+                    });
+                    var shuffledOpts = shuffleArray(indexed);
+                    var newCorrect = 0;
+                    var texts = shuffledOpts.map(function (o, i) {
+                        if (o.isCorrect) {
+                            newCorrect = i;
+                        }
+                        return o.text;
+                    });
+                    return {
+                        category: item.category,
+                        illustration: item.illustration,
+                        question: item.question,
+                        options: texts,
+                        correct: newCorrect,
+                        explanation: item.explanation
+                    };
+                });
             }
 
-            function shuffleArray(array) {
-                var copy = array.slice();
-                for (var i = copy.length - 1; i > 0; i--) {
-                    var j = Math.floor(Math.random() * (i + 1));
-                    var temp = copy[i];
-                    copy[i] = copy[j];
-                    copy[j] = temp;
-                }
-                return copy;
-            }
-
-            function startTimer() {
-                if (timerInterval) {
-                    clearInterval(timerInterval);
-                }
-                timeLeft = TOTAL_TIME;
-                timerDisplay.textContent = formatTime(timeLeft);
-                timerBox.classList.remove("timer-warning");
-
-                timerInterval = setInterval(function () {
-                    timeLeft--;
-                    if (timeLeft <= 60) {
-                        timerBox.classList.add("timer-warning");
-                    }
-                    if (timeLeft <= 0) {
-                        timeLeft = 0;
-                        timerDisplay.textContent = "00:00";
-                        clearInterval(timerInterval);
-                        finishQuiz(true);
-                        return;
-                    }
-                    timerDisplay.textContent = formatTime(timeLeft);
-                }, 1000);
+            function updateLiveScore() {
+                var pct = answeredCount > 0 ? Math.round((score / answeredCount) * 100) : 0;
+                liveScore.textContent = "Wynik: " + score + " / " + answeredCount + " (" + pct + "%)";
             }
 
             function startQuiz(shouldShuffle) {
-                quizData = shouldShuffle ? shuffleArray(baseQuizData) : baseQuizData.slice();
+                lastShuffled = Boolean(shouldShuffle);
+                quizData = prepareQuizQuestions(lastShuffled);
                 currentIndex = 0;
                 score = 0;
+                answeredCount = 0;
                 hasAnswered = false;
                 userAnswers = [];
                 for (var i = 0; i < quizData.length; i++) {
                     userAnswers.push(null);
                 }
 
-                liveScore.textContent = "Wynik: 0";
+                updateLiveScore();
                 startScreen.classList.add("hidden");
                 resultScreen.classList.add("hidden");
                 quizScreen.classList.remove("hidden");
@@ -1164,6 +1234,8 @@
 
                 questionCounter.textContent = "Pytanie " + (currentIndex + 1) + " z " + quizData.length;
                 progressBar.style.width = Math.round(((currentIndex + 1) / quizData.length) * 100) + "%";
+
+                questionCategory.textContent = q.category;
 
                 if (q.illustration) {
                     illustrationContainer.innerHTML = getSvgIllustration(q.illustration);
@@ -1217,10 +1289,11 @@
                 var q = quizData[currentIndex];
                 var isCorrect = (selectedIndex === q.correct);
 
+                answeredCount++;
                 if (isCorrect) {
                     score++;
-                    liveScore.textContent = "Wynik: " + score;
                 }
+                updateLiveScore();
 
                 userAnswers[currentIndex] = {
                     selected: selectedIndex,
@@ -1361,6 +1434,9 @@
                 startQuiz(false);
             });
             nextBtn.addEventListener("click", handleNext);
+            restartBtn.addEventListener("click", function () {
+                startQuiz(false);
+            });
             shuffleRestartBtn.addEventListener("click", function () {
                 startQuiz(true);
             });
