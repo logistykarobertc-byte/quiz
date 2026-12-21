@@ -4,44 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Świąteczny Łańcuch Logistyczny — Plansza 40 Zadań</title>
-.team-card.locked {
-            opacity: 0.45;
-            cursor: not-allowed;
-            border-color: rgba(255,255,255,0.18);
-            background: rgba(15, 23, 42, 0.7);
-            pointer-events: none;
-        }
-        .team-card .lock-badge {
-            display: block;
-            margin-top: 4px;
-            font-size: 0.78rem;
-            color: #fca5a5;
-            font-weight: 700;
-        }
-        .roster-box {
-            margin: 12px 0 14px;
-            padding: 12px;
-            border-radius: 10px;
-            background: rgba(255,255,255,0.06);
-            border: 1px solid rgba(248,178,41,0.45);
-        }
-        .roster-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 8px;
-            margin-top: 8px;
-        }
-        .roster-grid input {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 8px 10px;
-            border-radius: 7px;
-            border: 1px solid #94a3b8;
-            background: #f8fafc;
-            color: #0f172a;
-            font-size: 0.9rem;
-        }
-
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600;700&display=swap');
 
@@ -249,7 +211,45 @@
             transition: 0.2s;
             font-size: 0.92rem;
         }
-        .team-card:hover, .team-card.selected { border-color: var(--xmas-gold); background: rgba(248,178,41,0.2); }
+        .team-card:hover:not(.locked), .team-card.selected { border-color: var(--xmas-gold); background: rgba(248,178,41,0.2); }
+        .team-card.locked {
+            opacity: 0.45;
+            cursor: not-allowed;
+            border-color: rgba(255,255,255,0.18);
+            background: rgba(15, 23, 42, 0.7);
+            pointer-events: none;
+        }
+        .team-card .lock-badge {
+            display: block;
+            margin-top: 4px;
+            font-size: 0.78rem;
+            color: #fca5a5;
+            font-weight: 700;
+        }
+
+        .roster-box {
+            margin: 12px 0 14px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(248,178,41,0.45);
+        }
+        .roster-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .roster-grid input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border-radius: 7px;
+            border: 1px solid #94a3b8;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 0.9rem;
+        }
 
         .btn {
             background: var(--xmas-red);
@@ -460,6 +460,7 @@
 
     <script>
         const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyaVsBvgQC7fjvIwzoG2dNS2ETaHstnGrHvXauPIL_L0n9aNN381dDhxuISK-QE7AB1/exec";
+        const LOCKED_TEAMS_KEY = "xmas_logistics_locked_teams_v1";
 
         const IMG_BASE = "";
         const imgUrl = (file) => IMG_BASE + encodeURI(file);
@@ -896,6 +897,54 @@
         let selectedTeam = null, currentQ = 0, score = 0, startTime = 0, timerId = null;
         let hintUsed = false, matchedPairs = 0, selectedLeft = null;
         let rankingPollId = null, liveRankingCache = [];
+        let currentRoster = [];
+        let lockedTeamsSet = new Set();
+
+        function loadLockedTeams(sheetRows = []) {
+            const saved = JSON.parse(localStorage.getItem(LOCKED_TEAMS_KEY) || "{}");
+            const set = new Set(Object.keys(saved));
+            if (Array.isArray(sheetRows)) {
+                sheetRows.forEach(r => { if (r && r.team) set.add(String(r.team)); });
+            }
+            lockedTeamsSet = set;
+            return saved;
+        }
+
+        function markTeamLocked(team, members) {
+            const saved = JSON.parse(localStorage.getItem(LOCKED_TEAMS_KEY) || "{}");
+            saved[team] = { members, lockedAt: new Date().toISOString() };
+            localStorage.setItem(LOCKED_TEAMS_KEY, JSON.stringify(saved));
+            lockedTeamsSet.add(team);
+            refreshTeamCards();
+        }
+
+        function refreshTeamCards() {
+            const saved = JSON.parse(localStorage.getItem(LOCKED_TEAMS_KEY) || "{}");
+            document.querySelectorAll(".team-card").forEach(card => {
+                const t = card.dataset.team;
+                const isLocked = lockedTeamsSet.has(t);
+                card.classList.toggle("locked", isLocked);
+                if (isLocked && selectedTeam === t) {
+                    selectedTeam = null;
+                    card.classList.remove("selected");
+                }
+                const existing = card.querySelector(".lock-badge");
+                if (existing) existing.remove();
+                if (isLocked) {
+                    const badge = document.createElement("span");
+                    badge.className = "lock-badge";
+                    const count = saved[t]?.members?.length;
+                    badge.textContent = count ? `🔒 Zablokowana (${count} os.)` : "🔒 Zablokowana";
+                    card.appendChild(badge);
+                }
+            });
+        }
+
+        function getRosterFromInputs() {
+            return [1, 2, 3, 4]
+                .map(i => document.getElementById(`member-${i}`)?.value.trim())
+                .filter(Boolean);
+        }
 
         function applyAssets() {
             const bind = (id, src, fallbackLabel) => {
@@ -970,11 +1019,16 @@
 
         function initTeams() {
             const container = document.getElementById("teams-container");
+            container.innerHTML = "";
+            loadLockedTeams(liveRankingCache);
+
             teams.forEach(t => {
                 const card = document.createElement("div");
                 card.className = "team-card";
+                card.dataset.team = t;
                 card.textContent = t;
                 card.onclick = () => {
+                    if (lockedTeamsSet.has(t)) return;
                     document.querySelectorAll(".team-card").forEach(c => c.classList.remove("selected"));
                     card.classList.add("selected");
                     selectedTeam = t;
@@ -983,13 +1037,29 @@
                 };
                 container.appendChild(card);
             });
+            refreshTeamCards();
         }
 
         function startQuiz() {
-            if (!selectedTeam) { alert("Wybierz drużynę!"); return; }
+            if (!selectedTeam) { alert("Wybierz wolną drużynę!"); return; }
+            if (lockedTeamsSet.has(selectedTeam)) { alert("Ta drużyna została już zablokowana."); return; }
+
+            const members = getRosterFromInputs();
+            if (members.length < 2) {
+                alert("Wpisz co najmniej 2 osoby (imię i nazwisko lub nick).");
+                return;
+            }
+            if (members.length > 4) {
+                alert("Maksymalnie 4 osoby w drużynie.");
+                return;
+            }
+
+            currentRoster = members;
+            markTeamLocked(selectedTeam, members);
+
             ["screen-start","screen-end","screen-ranking"].forEach(id => document.getElementById(id).classList.add("hidden"));
             document.getElementById("screen-quiz").classList.remove("hidden");
-            document.getElementById("current-team-display").textContent = selectedTeam;
+            document.getElementById("current-team-display").textContent = `${selectedTeam} (${members.join(", ")})`;
 
             currentQ = 0; score = 0; startTime = Date.now();
             clearInterval(timerId);
@@ -1165,6 +1235,8 @@
                 localStorage.setItem("xmas_logistics_ranking_v4_gs_cache", JSON.stringify(rows));
                 renderRankingRows(rows);
                 renderLegend(rows);
+                loadLockedTeams(rows);
+                refreshTeamCards();
                 if (statusEl) statusEl.textContent = `✅ Na żywo z Google Sheets (${new Date().toLocaleTimeString("pl-PL")})`;
             } catch {
                 const fallback = liveRankingCache.length ? liveRankingCache :
@@ -1172,13 +1244,15 @@
                      JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4")) || []);
                 renderRankingRows(fallback);
                 renderLegend(fallback);
+                loadLockedTeams(fallback);
+                refreshTeamCards();
                 if (statusEl) statusEl.textContent = "⚠️ Brak połączenia z GS — kopia lokalna";
             }
         }
 
         function saveScore(team, pts, time) {
             const rows = JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4")) || [];
-            rows.push({ team, score: pts, time });
+            rows.push({ team, score: pts, time, members: currentRoster });
             localStorage.setItem("xmas_logistics_ranking_v4", JSON.stringify(rows));
 
             const status = document.getElementById("gs-status");
@@ -1187,7 +1261,7 @@
                 method: "POST",
                 mode: "no-cors",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ team, score: pts, time })
+                body: JSON.stringify({ team, score: pts, time, members: currentRoster })
             })
             .then(() => {
                 status.textContent = "✅ Wynik wysłany do Google Sheets — aktualizuję ranking...";
@@ -1211,14 +1285,18 @@
             clearInterval(rankingPollId);
             document.getElementById("screen-ranking").classList.add("hidden");
             document.getElementById("screen-start").classList.remove("hidden");
+            refreshTeamCards();
         }
 
         function clearLocalRanking() {
             localStorage.removeItem("xmas_logistics_ranking_v4");
             localStorage.removeItem("xmas_logistics_ranking_v4_gs_cache");
+            localStorage.removeItem(LOCKED_TEAMS_KEY);
             liveRankingCache = [];
+            lockedTeamsSet = new Set();
             renderLegend([]);
             renderRankingRows([]);
+            refreshTeamCards();
         }
 
         applyAssets();
