@@ -264,6 +264,7 @@
             transition: transform 0.15s, background 0.15s;
         }
         .btn:hover:not(:disabled) { transform: scale(1.03); background: #b01c1e; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-green { background: var(--xmas-green); }
         .btn-green:hover:not(:disabled) { background: #0f4224; }
         .btn-hint { background: #e67e22; padding: 8px 14px; font-size: 0.88rem; }
@@ -359,6 +360,28 @@
 
         .stats-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-weight: 700; color: var(--xmas-gold); margin-bottom: 8px; }
         .hidden { display: none; }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.78);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 16px;
+        }
+        .modal-backdrop.hidden { display: none; }
+        .modal-card {
+            width: 100%;
+            max-width: 460px;
+            background: #0b1a2a;
+            border: 2px solid var(--xmas-gold);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+        }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
     </style>
 </head>
 <body>
@@ -390,19 +413,16 @@
                 <h2>Wybór drużyny (8 grup × 4 osoby)</h2>
                 <p>Rozwiążcie <b>40 zadań</b>: obsługa klienta, magazynowanie, transport wewnętrzny oraz środki transportu.</p>
                 <div class="teams-grid" id="teams-container"></div>
-                <div class="roster-box" id="roster-box">
-                    <div style="font-size:0.9rem; color:var(--xmas-gold); font-weight:700;">
-                        Skład drużyny (min. 2, max. 4 osoby — imię i nazwisko lub nick)
-                    </div>
-                    <div class="roster-grid">
-                        <input type="text" id="member-1" placeholder="Osoba 1 (wymagane)" maxlength="60">
-                        <input type="text" id="member-2" placeholder="Osoba 2 (wymagane)" maxlength="60">
-                        <input type="text" id="member-3" placeholder="Osoba 3 (opcjonalnie)" maxlength="60">
-                        <input type="text" id="member-4" placeholder="Osoba 4 (opcjonalnie)" maxlength="60">
-                    </div>
+                <div class="roster-box">
+                    <label for="team-name-input" style="display:block; font-size:0.9rem; color:var(--xmas-gold); font-weight:700; margin-bottom:6px;">
+                        Wybrana lub własna nazwa drużyny (bez powtórzeń)
+                    </label>
+                    <input type="text" id="team-name-input" maxlength="60" placeholder="Kliknij kafelek albo wpisz własną nazwę drużyny"
+                           style="width:100%; box-sizing:border-box; padding:9px 11px; border-radius:8px; border:1px solid #94a3b8; background:#f8fafc; color:#0f172a; font-size:0.95rem;">
+                    <div id="team-check-status" style="margin-top:6px; font-size:0.85rem; color:#cbd5e1;"></div>
                 </div>
                 <div>
-                    <button class="btn btn-green" onclick="startQuiz()">Start gry 🚀</button>
+                    <button class="btn btn-green" id="approve-team-btn" onclick="approveTeamAndOpenRoster()">Zatwierdź drużynę ✅</button>
                     <button class="btn" onclick="showRanking()">Ranking 🏆</button>
                 </div>
             </div>
@@ -458,6 +478,25 @@
         </div>
     </div>
 
+    <div class="modal-backdrop hidden" id="roster-modal">
+        <div class="modal-card">
+            <h2 id="modal-team-title">Skład drużyny</h2>
+            <p style="font-size:0.9rem; color:#cbd5e1; margin-top:0;">
+                Wpisz <b>min. 2, max. 4 osoby</b> (imię i nazwisko lub nick). Po zatwierdzeniu drużyna zostanie zarejestrowana i zablokowana w Google Sheets.
+            </p>
+            <div class="roster-grid">
+                <input type="text" id="member-1" placeholder="Osoba 1 (wymagane)" maxlength="60">
+                <input type="text" id="member-2" placeholder="Osoba 2 (wymagane)" maxlength="60">
+                <input type="text" id="member-3" placeholder="Osoba 3 (opcjonalnie)" maxlength="60">
+                <input type="text" id="member-4" placeholder="Osoba 4 (opcjonalnie)" maxlength="60">
+            </div>
+            <div class="modal-actions">
+                <button class="btn" style="background:#475569;" onclick="closeRosterModal()">Anuluj</button>
+                <button class="btn btn-green" onclick="confirmRosterAndStart()">Zatwierdź i start 🚀</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyaVsBvgQC7fjvIwzoG2dNS2ETaHstnGrHvXauPIL_L0n9aNN381dDhxuISK-QE7AB1/exec";
         const LOCKED_TEAMS_KEY = "xmas_logistics_locked_teams_v1";
@@ -501,397 +540,46 @@
         ];
 
         const questions = [
-            // === 1. OBSŁUGA KLIENTA (1–6) ===
-            {
-                type: "abcd",
-                category: "Obsługa klienta",
-                question: "Odbiorca zgłasza brak 2 kartonów w przesyłce. Co należy zrobić najpierw?",
-                hint: "Obsługa zgłoszenia",
-                options: ["Zostawić sprawę bez wpisu", "Przyjąć zgłoszenie, sprawdzić zapisy wydania i nadać numer", "Wystawić korektę bez kontroli stanu", "Odesłać do działu kadr"],
-                answer: 1,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Obsługa klienta",
-                question: "Dostawa będzie opóźniona o 2 godziny. Jak postąpić?",
-                hint: "Kontakt z odbiorcą",
-                options: ["Poczekać aż kierowca dojedzie", "Anulować zamówienie", "Uprzedzić odbiorcę i ustalić nowy termin", "Zmienić status na doręczone"],
-                answer: 2,
-                points: 10
-            },
-            {
-                type: "erp_fill",
-                category: "Obsługa klienta",
-                question: "Na 100 zamówień 90 dotarło na czas i w komplecie. Jaki to procent?",
-                hint: "Procent",
-                fields: [{ id: "otif_ok", label: "Wynik (tylko liczba):", expected: "90" }],
-                points: 15
-            },
-            {
-                type: "abcd",
-                category: "Obsługa klienta",
-                question: "Jak nazywa się przyjmowanie zwrotów od odbiorców i reklamacji?",
-                hint: "Kierunek przepływu",
-                options: ["Załadunek czołowy", "Odprawa celna", "Inwentaryzacja roczna", "Logistyka zwrotów"],
-                answer: 3,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Obsługa klienta",
-                question: "Co najlepiej potwierdza odebranie towaru przez klienta?",
-                hint: "Potwierdzenie",
-                options: ["Podpisany druk odbioru", "Rozmowa telefoniczna", "Zapowiedź mailowa", "Zdjęcie regału"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "match",
-                category: "Obsługa klienta",
-                question: "Połącz pojęcia z opisami:",
-                hint: "Dopasowanie",
-                pairs: [
-                    { left: "Reklamacja", right: "Zgłoszenie wady lub braku" },
-                    { left: "Zwrot", right: "Odesłanie towaru przez klienta" },
-                    { left: "Termin dostawy", right: "Ustalony czas przyjazdu" },
-                    { left: "Kompletność", right: "Zgadza się ilość i asortyment" }
-                ],
-                points: 15
-            },
-
-            // === 2. MAGAZYNOWANIE (7–20) ===
-            {
-                type: "visual",
-                category: "Magazynowanie",
-                question: "Rozpoznaj druk widoczny na zdjęciu:",
-                hint: "Druk magazynowy",
-                visualHTML: photoCard("pz.jpeg", "Druk magazynowy"),
-                options: ["WZ", "MM", "PZ", "RW"],
-                answer: 2,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Magazynowanie",
-                question: "Rozpoznaj druk widoczny na zdjęciu:",
-                hint: "Druk magazynowy",
-                visualHTML: photoCard("wz.jpeg", "Druk magazynowy"),
-                options: ["PZ", "WZ", "RW", "MM"],
-                answer: 1,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Magazynowanie",
-                question: "Rozpoznaj druk widoczny na zdjęciu:",
-                hint: "Druk magazynowy",
-                visualHTML: photoCard("mm.jpeg", "Druk magazynowy"),
-                options: ["RW", "PZ", "WZ", "MM"],
-                answer: 3,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Magazynowanie",
-                question: "Rozpoznaj druk widoczny na zdjęciu:",
-                hint: "Druk magazynowy",
-                visualHTML: photoCard("rw.jpeg", "Druk magazynowy"),
-                options: ["RW", "MM", "PZ", "WZ"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "erp_fill",
-                category: "Magazynowanie",
-                question: "Dział produkcji przekazał 500 szt. gotowych zestawów do magazynu. Wpisz dwuliterowy skrót tego przyjęcia.",
-                hint: "Skrót",
-                fields: [{ id: "pw_doc", label: "Skrót:", expected: "PW" }],
-                points: 15
-            },
-            {
-                type: "match",
-                category: "Magazynowanie",
-                question: "Połącz skróty z operacjami:",
-                hint: "Dopasowanie",
-                pairs: [
-                    { left: "PZ", right: "Przyjęcie od dostawcy" },
-                    { left: "WZ", right: "Wydanie dla klienta" },
-                    { left: "MM", right: "Przesunięcie między magazynami" },
-                    { left: "RW", right: "Pobranie wewnętrzne" },
-                    { left: "PW", right: "Przyjęcie z produkcji" }
-                ],
-                points: 20
-            },
-            {
-                type: "visual",
-                category: "Magazynowanie",
-                question: "Rozpoznaj nośnik na zdjęciu:",
-                hint: "Nośnik",
-                visualHTML: photoCard("paleta euro.jpeg", "Nośnik"),
-                options: ["Skrzyniopaleta", "Paleta EUR", "Paleta plastikowa", "Nadstawka"],
-                answer: 1,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Magazynowanie",
-                question: "Rozpoznaj element na zdjęciu:",
-                hint: "Wyposażenie",
-                visualHTML: photoCard("nadstawki.png", "Wyposażenie"),
-                options: ["Folia bąbelkowa", "Taśma klejąca", "Nadstawki paletowe", "Kątowniki"],
-                answer: 2,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Magazynowanie",
-                question: "Rozpoznaj jednostkę na zdjęciu:",
-                hint: "Jednostka",
-                visualHTML: photoCard("skrzyniopaleta.jpeg", "Jednostka"),
-                options: ["Wózek ręczny", "Regał", "Paleta EUR", "Skrzyniopaleta"],
-                answer: 3,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Magazynowanie",
-                question: "Rozpoznaj nośnik na zdjęciu:",
-                hint: "Nośnik",
-                visualHTML: photoCard("plastikowa.jpeg", "Nośnik"),
-                options: ["Paleta plastikowa", "Paleta EUR", "Nadstawka", "Kontener"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Magazynowanie",
-                question: "Którą partię pierników z krótką datą ważności należy wydać jako pierwszą?",
-                hint: "Rotacja",
-                options: ["Najdroższą", "Z najkrótszym terminem ważności", "Z samego tyłu regału", "Dowolną"],
-                answer: 1,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Magazynowanie",
-                question: "Do czego służy system WMS?",
-                hint: "System",
-                options: ["Do malowania naczep", "Do wypłaty pensji", "Do zarządzania towarem i lokalizacjami", "Do tankowania paliwa"],
-                answer: 2,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Magazynowanie",
-                question: "Na czym polega kompletacja?",
-                hint: "Proces",
-                options: ["Na sprzątaniu ramp", "Na wystawianiu faktury", "Na przeglądzie auta", "Na pobraniu towarów według listy do wysyłki"],
-                answer: 3,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Magazynowanie",
-                question: "Co oznacza przeładunek bezpośredni bez odkładania na regał?",
-                hint: "Operacja",
-                options: ["Szybkie przeniesienie z dostawy na wysyłkę", "Roczne składowanie", "Pakowanie w skrzynie", "Liczenie raz na 5 lat"],
-                answer: 0,
-                points: 10
-            },
-
-            // === 3. TRANSPORT WEWNĘTRZNY (21–30) ===
-            {
-                type: "visual",
-                category: "Transport wewnętrzny",
-                question: "Rozpoznaj urządzenie na zdjęciu:",
-                hint: "Sprzęt",
-                visualHTML: photoCard("paleciak.jpeg", "Sprzęt"),
-                options: ["Reach truck", "Paleciak", "Wózek systemowy", "Naczepa"],
-                answer: 1,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Transport wewnętrzny",
-                question: "Rozpoznaj urządzenie na zdjęciu:",
-                hint: "Sprzęt",
-                visualHTML: photoCard("reach truck.jpeg", "Sprzęt"),
-                options: ["Paleciak", "Wózek platformowy", "Reach truck", "Wywrotka"],
-                answer: 2,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Transport wewnętrzny",
-                question: "Gdzie najlepiej sprawdzi się urządzenie ze zdjęcia?",
-                hint: "Zastosowanie",
-                visualHTML: photoCard("wozek systemowy.png", "Sprzęt"),
-                options: ["Na budowie w błocie", "W transporcie morskim", "Na parkingu", "W wąskich korytarzach regałowych"],
-                answer: 3,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Transport wewnętrzny",
-                question: "Do czego służy urządzenie ze zdjęcia?",
-                hint: "Zastosowanie",
-                visualHTML: photoCard("platformowy.jpeg", "Sprzęt"),
-                options: ["Do przewozu paczek i drobnicy", "Do podnoszenia kontenerów", "Do kopania rowów", "Do holowania tirów"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Transport wewnętrzny",
-                question: "Rozpoznaj sprzęt na zdjęciu:",
-                hint: "Sprzęt",
-                visualHTML: photoCard("kolektor.webp", "Sprzęt"),
-                options: ["Foliowarka", "Kolektor danych", "Waga", "Drukarka"],
-                answer: 1,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Transport wewnętrzny",
-                question: "Rozpoznaj sprzęt na zdjęciu:",
-                hint: "Sprzęt",
-                visualHTML: photoCard("scaner 1.jpg", "Sprzęt"),
-                options: ["Paleciak", "Skrzyniopaleta", "Skaner kodów", "List"],
-                answer: 2,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Transport wewnętrzny",
-                question: "Do czego służy oznaczenie ze zdjęcia?",
-                hint: "Oznaczenie",
-                visualHTML: photoCard("GS1-1200x800.webp", "Oznaczenie"),
-                options: ["Do opłaty autostrady", "Do przeglądu auta", "Do rozliczenia VAT", "Do identyfikacji towarów i jednostek"],
-                answer: 3,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Transport wewnętrzny",
-                question: "Co przedstawia oznaczenie na zdjęciu?",
-                hint: "Oznaczenie",
-                visualHTML: photoCard("log label.jpeg", "Oznaczenie"),
-                options: ["Etykieta wysyłkowa", "Instrukcja TV", "Paragon", "Dowód rejestracyjny"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Transport wewnętrzny",
-                question: "Co należy wykonać przed wjazdem wózkiem do naczepy?",
-                hint: "BHP",
-                options: ["Zostawić auto na luzie", "Zablokować koła i sprawdzić mostek", "Podnieść widły na maksa", "Zasłonić światła"],
-                answer: 1,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Transport wewnętrzny",
-                question: "Po co skanuje się lokalizację i towar podczas kompletacji?",
-                hint: "Kontrola",
-                options: ["Dla dźwięku", "Dla zmniejszenia wagi", "Dla uniknięcia pomyłek", "Nie ma znaczenia"],
-                answer: 2,
-                points: 10
-            },
-
-            // === 4. ŚRODKI TRANSPORTU (31–40) ===
-            {
-                type: "visual",
-                category: "Środki transportu",
-                question: "Rozpoznaj zabudowę na zdjęciu:",
-                hint: "Zabudowa",
-                visualHTML: photoCard("kurtynowa.jpeg", "Zabudowa"),
-                options: ["Wywrotka", "Niskopodwoziowa", "Cysterna", "Kurtynowa"],
-                answer: 3,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Środki transportu",
-                question: "Rozpoznaj zabudowę na zdjęciu:",
-                hint: "Zabudowa",
-                visualHTML: photoCard("nikopodwoziowa.jpeg", "Zabudowa"),
-                options: ["Niskopodwoziowa", "Kurtynowa", "Chłodnia", "Furgon"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Środki transportu",
-                question: "Do czego służy pojazd ze zdjęcia?",
-                hint: "Zastosowanie",
-                visualHTML: photoCard("wywrotka.jpeg", "Zabudowa"),
-                options: ["Do aut osobowych", "Do materiałów sypkich", "Do mrożonek", "Do mebli"],
-                answer: 1,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Środki transportu",
-                question: "Jaki trzyliterowy skrót oznacza międzynarodowy drogowy list przewozowy?",
-                hint: "Skrót",
-                options: ["AWB", "CIM", "CMR", "POD"],
-                answer: 2,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Środki transportu",
-                question: "Gdzie wpisuje się uszkodzenie ładunku stwierdzone przy odbiorze?",
-                hint: "Formalności",
-                options: ["Na odwrocie dowodu", "Nigdzie", "W książce serwisowej", "W uwagach na liście przewozowym"],
-                answer: 3,
-                points: 10
-            },
-            {
-                type: "erp_fill",
-                category: "Środki transportu",
-                question: "Pojazd jedzie 2 godziny ze średnią prędkością 80 km/h. Jaki dystans pokona?",
-                hint: "Dystans",
-                fields: [{ id: "d1", label: "Kilometry (tylko liczba):", expected: "160" }],
-                points: 15
-            },
-            {
-                type: "erp_fill",
-                category: "Środki transportu",
-                question: "Pojazd jedzie 3 godziny ze średnią prędkością 80 km/h. Jaki dystans pokona?",
-                hint: "Dystans",
-                fields: [{ id: "d2", label: "Kilometry (tylko liczba):", expected: "240" }],
-                points: 15
-            },
-            {
-                type: "abcd",
-                category: "Środki transportu",
-                question: "Średnia prędkość to 80 km/h, a czas jazdy wynosi 4 godziny. Jaki to dystans?",
-                hint: "Dystans",
-                options: ["240 km", "400 km", "320 km", "180 km"],
-                answer: 2,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Środki transportu",
-                question: "Pojazd jedzie 1,5 godziny ze średnią prędkością 80 km/h. Jaki to dystans?",
-                hint: "Dystans",
-                options: ["80 km", "160 km", "100 km", "120 km"],
-                answer: 3,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Środki transportu",
-                question: "Trasa ma 400 km, a średnia prędkość wynosi 80 km/h. Ile trwa jazda?",
-                hint: "Czas",
-                options: ["5 godzin", "4 godziny", "6 godzin", "8 godzin"],
-                answer: 0,
-                points: 10
-            }
+            { type:"abcd", category:"Obsługa klienta", question:"Odbiorca zgłasza brak 2 kartonów w przesyłce. Co należy zrobić najpierw?", hint:"Obsługa zgłoszenia", options:["Zostawić sprawę bez wpisu","Przyjąć zgłoszenie, sprawdzić zapisy wydania i nadać numer","Wystawić korektę bez kontroli stanu","Odesłać do działu kadr"], answer:1, points:10 },
+            { type:"abcd", category:"Obsługa klienta", question:"Dostawa będzie opóźniona o 2 godziny. Jak postąpić?", hint:"Kontakt z odbiorcą", options:["Poczekać aż kierowca dojedzie","Anulować zamówienie","Uprzedzić odbiorcę i ustalić nowy termin","Zmienić status na doręczone"], answer:2, points:10 },
+            { type:"erp_fill", category:"Obsługa klienta", question:"Na 100 zamówień 90 dotarło na czas i w komplecie. Jaki to procent?", hint:"Procent", fields:[{ id:"otif_ok", label:"Wynik (tylko liczba):", expected:"90" }], points:15 },
+            { type:"abcd", category:"Obsługa klienta", question:"Jak nazywa się przyjmowanie zwrotów od odbiorców i reklamacji?", hint:"Kierunek przepływu", options:["Załadunek czołowy","Odprawa celna","Inwentaryzacja roczna","Logistyka zwrotów"], answer:3, points:10 },
+            { type:"abcd", category:"Obsługa klienta", question:"Co najlepiej potwierdza odebranie towaru przez klienta?", hint:"Potwierdzenie", options:["Podpisany druk odbioru","Rozmowa telefoniczna","Zapowiedź mailowa","Zdjęcie regału"], answer:0, points:10 },
+            { type:"match", category:"Obsługa klienta", question:"Połącz pojęcia z opisami:", hint:"Dopasowanie", pairs:[{left:"Reklamacja",right:"Zgłoszenie wady lub braku"},{left:"Zwrot",right:"Odesłanie towaru przez klienta"},{left:"Termin dostawy",right:"Ustalony czas przyjazdu"},{left:"Kompletność",right:"Zgadza się ilość i asortyment"}], points:15 },
+            { type:"visual", category:"Magazynowanie", question:"Rozpoznaj druk widoczny na zdjęciu:", hint:"Druk magazynowy", visualHTML:photoCard("pz.jpeg","Druk magazynowy"), options:["WZ","MM","PZ","RW"], answer:2, points:10 },
+            { type:"visual", category:"Magazynowanie", question:"Rozpoznaj druk widoczny na zdjęciu:", hint:"Druk magazynowy", visualHTML:photoCard("wz.jpeg","Druk magazynowy"), options:["PZ","WZ","RW","MM"], answer:1, points:10 },
+            { type:"visual", category:"Magazynowanie", question:"Rozpoznaj druk widoczny na zdjęciu:", hint:"Druk magazynowy", visualHTML:photoCard("mm.jpeg","Druk magazynowy"), options:["RW","PZ","WZ","MM"], answer:3, points:10 },
+            { type:"visual", category:"Magazynowanie", question:"Rozpoznaj druk widoczny na zdjęciu:", hint:"Druk magazynowy", visualHTML:photoCard("rw.jpeg","Druk magazynowy"), options:["RW","MM","PZ","WZ"], answer:0, points:10 },
+            { type:"erp_fill", category:"Magazynowanie", question:"Dział produkcji przekazał 500 szt. gotowych zestawów do magazynu. Wpisz dwuliterowy skrót tego przyjęcia.", hint:"Skrót", fields:[{ id:"pw_doc", label:"Skrót:", expected:"PW" }], points:15 },
+            { type:"match", category:"Magazynowanie", question:"Połącz skróty z operacjami:", hint:"Dopasowanie", pairs:[{left:"PZ",right:"Przyjęcie od dostawcy"},{left:"WZ",right:"Wydanie dla klienta"},{left:"MM",right:"Przesunięcie między magazynami"},{left:"RW",right:"Pobranie wewnętrzne"},{left:"PW",right:"Przyjęcie z produkcji"}], points:20 },
+            { type:"visual", category:"Magazynowanie", question:"Rozpoznaj nośnik na zdjęciu:", hint:"Nośnik", visualHTML:photoCard("paleta euro.jpeg","Nośnik"), options:["Skrzyniopaleta","Paleta EUR","Paleta plastikowa","Nadstawka"], answer:1, points:10 },
+            { type:"visual", category:"Magazynowanie", question:"Rozpoznaj element na zdjęciu:", hint:"Wyposażenie", visualHTML:photoCard("nadstawki.png","Wyposażenie"), options:["Folia bąbelkowa","Taśma klejąca","Nadstawki paletowe","Kątowniki"], answer:2, points:10 },
+            { type:"visual", category:"Magazynowanie", question:"Rozpoznaj jednostkę na zdjęciu:", hint:"Jednostka", visualHTML:photoCard("skrzyniopaleta.jpeg","Jednostka"), options:["Wózek ręczny","Regał","Paleta EUR","Skrzyniopaleta"], answer:3, points:10 },
+            { type:"visual", category:"Magazynowanie", question:"Rozpoznaj nośnik na zdjęciu:", hint:"Nośnik", visualHTML:photoCard("plastikowa.jpeg","Nośnik"), options:["Paleta plastikowa","Paleta EUR","Nadstawka","Kontener"], answer:0, points:10 },
+            { type:"abcd", category:"Magazynowanie", question:"Którą partię pierników z krótką datą ważności należy wydać jako pierwszą?", hint:"Rotacja", options:["Najdroższą","Z najkrótszym terminem ważności","Z samego tyłu regału","Dowolną"], answer:1, points:10 },
+            { type:"abcd", category:"Magazynowanie", question:"Do czego służy system WMS?", hint:"System", options:["Do malowania naczep","Do wypłaty pensji","Do zarządzania towarem i lokalizacjami","Do tankowania paliwa"], answer:2, points:10 },
+            { type:"abcd", category:"Magazynowanie", question:"Na czym polega kompletacja?", hint:"Proces", options:["Na sprzątaniu ramp","Na wystawianiu faktury","Na przeglądzie auta","Na pobraniu towarów według listy do wysyłki"], answer:3, points:10 },
+            { type:"abcd", category:"Magazynowanie", question:"Co oznacza przeładunek bezpośredni bez odkładania na regał?", hint:"Operacja", options:["Szybkie przeniesienie z dostawy na wysyłkę","Roczne składowanie","Pakowanie w skrzynie","Liczenie raz na 5 lat"], answer:0, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Rozpoznaj urządzenie na zdjęciu:", hint:"Sprzęt", visualHTML:photoCard("paleciak.jpeg","Sprzęt"), options:["Reach truck","Paleciak","Wózek systemowy","Naczepa"], answer:1, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Rozpoznaj urządzenie na zdjęciu:", hint:"Sprzęt", visualHTML:photoCard("reach truck.jpeg","Sprzęt"), options:["Paleciak","Wózek platformowy","Reach truck","Wywrotka"], answer:2, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Gdzie najlepiej sprawdzi się urządzenie ze zdjęcia?", hint:"Zastosowanie", visualHTML:photoCard("wozek systemowy.png","Sprzęt"), options:["Na budowie w błocie","W transporcie morskim","Na parkingu","W wąskich korytarzach regałowych"], answer:3, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Do czego służy urządzenie ze zdjęcia?", hint:"Zastosowanie", visualHTML:photoCard("platformowy.jpeg","Sprzęt"), options:["Do przewozu paczek i drobnicy","Do podnoszenia kontenerów","Do kopania rowów","Do holowania tirów"], answer:0, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Rozpoznaj sprzęt na zdjęciu:", hint:"Sprzęt", visualHTML:photoCard("kolektor.webp","Sprzęt"), options:["Foliowarka","Kolektor danych","Waga","Drukarka"], answer:1, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Rozpoznaj sprzęt na zdjęciu:", hint:"Sprzęt", visualHTML:photoCard("scaner 1.jpg","Sprzęt"), options:["Paleciak","Skrzyniopaleta","Skaner kodów","List"], answer:2, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Do czego służy oznaczenie ze zdjęcia?", hint:"Oznaczenie", visualHTML:photoCard("GS1-1200x800.webp","Oznaczenie"), options:["Do opłaty autostrady","Do przeglądu auta","Do rozliczenia VAT","Do identyfikacji towarów i jednostek"], answer:3, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Co przedstawia oznaczenie na zdjęciu?", hint:"Oznaczenie", visualHTML:photoCard("log label.jpeg","Oznaczenie"), options:["Etykieta wysyłkowa","Instrukcja TV","Paragon","Dowód rejestracyjny"], answer:0, points:10 },
+            { type:"abcd", category:"Transport wewnętrzny", question:"Co należy wykonać przed wjazdem wózkiem do naczepy?", hint:"BHP", options:["Zostawić auto na luzie","Zablokować koła i sprawdzić mostek","Podnieść widły na maksa","Zasłonić światła"], answer:1, points:10 },
+            { type:"abcd", category:"Transport wewnętrzny", question:"Po co skanuje się lokalizację i towar podczas kompletacji?", hint:"Kontrola", options:["Dla dźwięku","Dla zmniejszenia wagi","Dla uniknięcia pomyłek","Nie ma znaczenia"], answer:2, points:10 },
+            { type:"visual", category:"Środki transportu", question:"Rozpoznaj zabudowę na zdjęciu:", hint:"Zabudowa", visualHTML:photoCard("kurtynowa.jpeg","Zabudowa"), options:["Wywrotka","Niskopodwoziowa","Cysterna","Kurtynowa"], answer:3, points:10 },
+            { type:"visual", category:"Środki transportu", question:"Rozpoznaj zabudowę na zdjęciu:", hint:"Zabudowa", visualHTML:photoCard("nikopodwoziowa.jpeg","Zabudowa"), options:["Niskopodwoziowa","Kurtynowa","Chłodnia","Furgon"], answer:0, points:10 },
+            { type:"visual", category:"Środki transportu", question:"Do czego służy pojazd ze zdjęcia?", hint:"Zastosowanie", visualHTML:photoCard("wywrotka.jpeg","Zabudowa"), options:["Do aut osobowych","Do materiałów sypkich","Do mrożonek","Do mebli"], answer:1, points:10 },
+            { type:"abcd", category:"Środki transportu", question:"Jaki trzyliterowy skrót oznacza międzynarodowy drogowy list przewozowy?", hint:"Skrót", options:["AWB","CIM","CMR","POD"], answer:2, points:10 },
+            { type:"abcd", category:"Środki transportu", question:"Gdzie wpisuje się uszkodzenie ładunku stwierdzone przy odbiorze?", hint:"Formalności", options:["Na odwrocie dowodu","Nigdzie","W książce serwisowej","W uwagach na liście przewozowym"], answer:3, points:10 },
+            { type:"erp_fill", category:"Środki transportu", question:"Pojazd jedzie 2 godziny ze średnią prędkością 80 km/h. Jaki dystans pokona?", hint:"Dystans", fields:[{ id:"d1", label:"Kilometry (tylko liczba):", expected:"160" }], points:15 },
+            { type:"erp_fill", category:"Środki transportu", question:"Pojazd jedzie 3 godziny ze średnią prędkością 80 km/h. Jaki dystans pokona?", hint:"Dystans", fields:[{ id:"d2", label:"Kilometry (tylko liczba):", expected:"240" }], points:15 },
+            { type:"abcd", category:"Środki transportu", question:"Średnia prędkość to 80 km/h, a czas jazdy wynosi 4 godziny. Jaki to dystans?", hint:"Dystans", options:["240 km","400 km","320 km","180 km"], answer:2, points:10 },
+            { type:"abcd", category:"Środki transportu", question:"Pojazd jedzie 1,5 godziny ze średnią prędkością 80 km/h. Jaki to dystans?", hint:"Dystans", options:["80 km","160 km","100 km","120 km"], answer:3, points:10 },
+            { type:"abcd", category:"Środki transportu", question:"Trasa ma 400 km, a średnia prędkość wynosi 80 km/h. Ile trwa jazda?", hint:"Czas", options:["5 godzin","4 godziny","6 godzin","8 godzin"], answer:0, points:10 }
         ];
 
         let selectedTeam = null, currentQ = 0, score = 0, startTime = 0, timerId = null;
@@ -900,9 +588,27 @@
         let currentRoster = [];
         let lockedTeamsSet = new Set();
 
-        function loadLockedTeams(sheetRows = []) {
+        const normalizeTeamName = (name) => String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+
+        function getAllTakenNormalizedNames(sheetRows = [], lockedList = []) {
+            const taken = new Set();
+            const localSaved = JSON.parse(localStorage.getItem(LOCKED_TEAMS_KEY) || "{}");
+            Object.keys(localSaved).forEach(t => taken.add(normalizeTeamName(t)));
+            (lockedList || []).forEach(t => taken.add(normalizeTeamName(t)));
+            (sheetRows || []).forEach(r => { if (r && r.team) taken.add(normalizeTeamName(r.team)); });
+            return taken;
+        }
+
+        function isTeamTaken(name, sheetRows = liveRankingCache, lockedList = Array.from(lockedTeamsSet)) {
+            const norm = normalizeTeamName(name);
+            if (!norm) return false;
+            return getAllTakenNormalizedNames(sheetRows, lockedList).has(norm);
+        }
+
+        function loadLockedTeams(sheetRows = [], lockedList = []) {
             const saved = JSON.parse(localStorage.getItem(LOCKED_TEAMS_KEY) || "{}");
             const set = new Set(Object.keys(saved));
+            (lockedList || []).forEach(t => { if (t) set.add(String(t)); });
             if (Array.isArray(sheetRows)) {
                 sheetRows.forEach(r => { if (r && r.team) set.add(String(r.team)); });
             }
@@ -920,11 +626,13 @@
 
         function refreshTeamCards() {
             const saved = JSON.parse(localStorage.getItem(LOCKED_TEAMS_KEY) || "{}");
+            const takenNorm = getAllTakenNormalizedNames(liveRankingCache, Array.from(lockedTeamsSet));
+
             document.querySelectorAll(".team-card").forEach(card => {
                 const t = card.dataset.team;
-                const isLocked = lockedTeamsSet.has(t);
+                const isLocked = takenNorm.has(normalizeTeamName(t));
                 card.classList.toggle("locked", isLocked);
-                if (isLocked && selectedTeam === t) {
+                if (isLocked && normalizeTeamName(selectedTeam) === normalizeTeamName(t)) {
                     selectedTeam = null;
                     card.classList.remove("selected");
                 }
@@ -944,6 +652,112 @@
             return [1, 2, 3, 4]
                 .map(i => document.getElementById(`member-${i}`)?.value.trim())
                 .filter(Boolean);
+        }
+
+        function selectTeamCard(teamName, cardEl) {
+            if (isTeamTaken(teamName)) return;
+            document.querySelectorAll(".team-card").forEach(c => c.classList.remove("selected"));
+            if (cardEl) cardEl.classList.add("selected");
+            selectedTeam = teamName;
+            const input = document.getElementById("team-name-input");
+            if (input) input.value = teamName;
+            const status = document.getElementById("team-check-status");
+            if (status) status.textContent = `Wybrano: ${teamName} — kliknij „Zatwierdź drużynę”, aby sprawdzić dostępność.`;
+            document.getElementById("team-marker").textContent = teamName;
+            renderLegend();
+        }
+
+        function openRosterModal() {
+            if (!selectedTeam) { alert("Najpierw wybierz wolną drużynę."); return; }
+            if (isTeamTaken(selectedTeam)) { alert("Ta drużyna jest już zablokowana."); return; }
+            document.getElementById("modal-team-title").textContent = `Skład: ${selectedTeam}`;
+            document.getElementById("roster-modal").classList.remove("hidden");
+            document.getElementById("member-1").focus();
+        }
+
+        function closeRosterModal() {
+            document.getElementById("roster-modal").classList.add("hidden");
+        }
+
+        function registerTeamLockInBackground(team, members) {
+            markTeamLocked(team, members);
+            fetch(GOOGLE_SHEET_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "lock", team, members })
+            }).catch(() => {});
+        }
+
+        async function approveTeamAndOpenRoster() {
+            const input = document.getElementById("team-name-input");
+            const status = document.getElementById("team-check-status");
+            const btn = document.getElementById("approve-team-btn");
+            const candidate = (input?.value || selectedTeam || "").trim().replace(/\s+/g, " ");
+
+            if (!candidate) {
+                alert("Wybierz drużynę z listy albo wpisz własną nazwę.");
+                return;
+            }
+
+            btn.disabled = true;
+            if (status) status.textContent = "Sprawdzam dostępność drużyny w Google Sheets...";
+
+            try {
+                const state = await fetchSheetsStateJSONP();
+                liveRankingCache = state.rows;
+                loadLockedTeams(state.rows, state.lockedTeams);
+                refreshTeamCards();
+                renderLegend(state.rows);
+
+                if (isTeamTaken(candidate, state.rows, state.lockedTeams)) {
+                    if (status) status.textContent = `❌ Nazwa „${candidate}” jest już zajęta. Wybierz inną lub zmień nazwę.`;
+                    alert("Ta drużyna lub nazwa jest już zajęta. Zmień nazwę albo wybierz wolny zespół.");
+                    return;
+                }
+
+                selectedTeam = candidate;
+                document.getElementById("team-marker").textContent = candidate;
+                if (status) status.textContent = `✅ Wolna: ${candidate}. Podaj skład drużyny w oknie.`;
+                openRosterModal();
+            } catch {
+                if (isTeamTaken(candidate)) {
+                    if (status) status.textContent = `❌ Nazwa „${candidate}” jest już zablokowana lokalnie.`;
+                    alert("Ta drużyna jest już zablokowana.");
+                    return;
+                }
+                selectedTeam = candidate;
+                if (status) status.textContent = `⚠️ Brak połączenia z GS — sprawdzono lokalnie dla: ${candidate}.`;
+                openRosterModal();
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function confirmRosterAndStart() {
+            if (!selectedTeam || isTeamTaken(selectedTeam)) {
+                alert("Ta drużyna została już zajęta.");
+                closeRosterModal();
+                return;
+            }
+            const members = getRosterFromInputs();
+            if (members.length < 2) { alert("Wpisz co najmniej 2 osoby."); return; }
+            if (members.length > 4) { alert("Maksymalnie 4 osoby."); return; }
+
+            currentRoster = members;
+            registerTeamLockInBackground(selectedTeam, members);
+            closeRosterModal();
+
+            ["screen-start","screen-end","screen-ranking"].forEach(id => document.getElementById(id).classList.add("hidden"));
+            document.getElementById("screen-quiz").classList.remove("hidden");
+            document.getElementById("current-team-display").textContent = `${selectedTeam} (${members.join(", ")})`;
+
+            currentQ = 0; score = 0; startTime = Date.now();
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                document.getElementById("time-elapsed").textContent = Math.floor((Date.now() - startTime) / 1000);
+            }, 1000);
+            loadQuestion();
         }
 
         function applyAssets() {
@@ -1027,46 +841,10 @@
                 card.className = "team-card";
                 card.dataset.team = t;
                 card.textContent = t;
-                card.onclick = () => {
-                    if (lockedTeamsSet.has(t)) return;
-                    document.querySelectorAll(".team-card").forEach(c => c.classList.remove("selected"));
-                    card.classList.add("selected");
-                    selectedTeam = t;
-                    document.getElementById("team-marker").textContent = t;
-                    renderLegend();
-                };
+                card.onclick = () => selectTeamCard(t, card);
                 container.appendChild(card);
             });
             refreshTeamCards();
-        }
-
-        function startQuiz() {
-            if (!selectedTeam) { alert("Wybierz wolną drużynę!"); return; }
-            if (lockedTeamsSet.has(selectedTeam)) { alert("Ta drużyna została już zablokowana."); return; }
-
-            const members = getRosterFromInputs();
-            if (members.length < 2) {
-                alert("Wpisz co najmniej 2 osoby (imię i nazwisko lub nick).");
-                return;
-            }
-            if (members.length > 4) {
-                alert("Maksymalnie 4 osoby w drużynie.");
-                return;
-            }
-
-            currentRoster = members;
-            markTeamLocked(selectedTeam, members);
-
-            ["screen-start","screen-end","screen-ranking"].forEach(id => document.getElementById(id).classList.add("hidden"));
-            document.getElementById("screen-quiz").classList.remove("hidden");
-            document.getElementById("current-team-display").textContent = `${selectedTeam} (${members.join(", ")})`;
-
-            currentQ = 0; score = 0; startTime = Date.now();
-            clearInterval(timerId);
-            timerId = setInterval(() => {
-                document.getElementById("time-elapsed").textContent = Math.floor((Date.now() - startTime) / 1000);
-            }, 1000);
-            loadQuestion();
         }
 
         function useHint() {
@@ -1192,9 +970,9 @@
             saveScore(selectedTeam, score, totalTime);
         }
 
-        function fetchRankingFromSheetsJSONP() {
+        function fetchSheetsStateJSONP() {
             return new Promise((resolve, reject) => {
-                const cbName = "gsRankingCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+                const cbName = "gsStateCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
                 const script = document.createElement("script");
                 const timeout = setTimeout(() => { cleanup(); reject(new Error("Timeout")); }, 8000);
                 function cleanup() {
@@ -1204,8 +982,10 @@
                 }
                 window[cbName] = (data) => {
                     cleanup();
-                    if (data && Array.isArray(data.rows)) resolve(data.rows);
-                    else reject(new Error("Format"));
+                    resolve({
+                        rows: Array.isArray(data?.rows) ? data.rows : [],
+                        lockedTeams: Array.isArray(data?.lockedTeams) ? data.lockedTeams : []
+                    });
                 };
                 const sep = GOOGLE_SHEET_URL.includes("?") ? "&" : "?";
                 script.src = `${GOOGLE_SHEET_URL}${sep}callback=${cbName}&t=${Date.now()}`;
@@ -1230,12 +1010,12 @@
             const statusEl = document.getElementById("ranking-sync-status");
             if (showSpinner && statusEl) statusEl.textContent = "Odświeżanie z Google Sheets...";
             try {
-                const rows = await fetchRankingFromSheetsJSONP();
-                liveRankingCache = rows;
-                localStorage.setItem("xmas_logistics_ranking_v4_gs_cache", JSON.stringify(rows));
-                renderRankingRows(rows);
-                renderLegend(rows);
-                loadLockedTeams(rows);
+                const state = await fetchSheetsStateJSONP();
+                liveRankingCache = state.rows;
+                localStorage.setItem("xmas_logistics_ranking_v4_gs_cache", JSON.stringify(state.rows));
+                renderRankingRows(state.rows);
+                renderLegend(state.rows);
+                loadLockedTeams(state.rows, state.lockedTeams);
                 refreshTeamCards();
                 if (statusEl) statusEl.textContent = `✅ Na żywo z Google Sheets (${new Date().toLocaleTimeString("pl-PL")})`;
             } catch {
