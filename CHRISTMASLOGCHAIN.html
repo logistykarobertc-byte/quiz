@@ -4,6 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Świąteczny Łańcuch Logistyczny — Plansza 40 Zadań</title>
+.team-card.locked {
+            opacity: 0.45;
+            cursor: not-allowed;
+            border-color: rgba(255,255,255,0.18);
+            background: rgba(15, 23, 42, 0.7);
+            pointer-events: none;
+        }
+        .team-card .lock-badge {
+            display: block;
+            margin-top: 4px;
+            font-size: 0.78rem;
+            color: #fca5a5;
+            font-weight: 700;
+        }
+        .roster-box {
+            margin: 12px 0 14px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(248,178,41,0.45);
+        }
+        .roster-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .roster-grid input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border-radius: 7px;
+            border: 1px solid #94a3b8;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 0.9rem;
+        }
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600;700&display=swap');
 
@@ -352,6 +390,17 @@
                 <h2>Wybór drużyny (8 grup × 4 osoby)</h2>
                 <p>Rozwiążcie <b>40 zadań</b>: obsługa klienta, magazynowanie, transport wewnętrzny oraz środki transportu.</p>
                 <div class="teams-grid" id="teams-container"></div>
+                <div class="roster-box" id="roster-box">
+                    <div style="font-size:0.9rem; color:var(--xmas-gold); font-weight:700;">
+                        Skład drużyny (min. 2, max. 4 osoby — imię i nazwisko lub nick)
+                    </div>
+                    <div class="roster-grid">
+                        <input type="text" id="member-1" placeholder="Osoba 1 (wymagane)" maxlength="60">
+                        <input type="text" id="member-2" placeholder="Osoba 2 (wymagane)" maxlength="60">
+                        <input type="text" id="member-3" placeholder="Osoba 3 (opcjonalnie)" maxlength="60">
+                        <input type="text" id="member-4" placeholder="Osoba 4 (opcjonalnie)" maxlength="60">
+                    </div>
+                </div>
                 <div>
                     <button class="btn btn-green" onclick="startQuiz()">Start gry 🚀</button>
                     <button class="btn" onclick="showRanking()">Ranking 🏆</button>
