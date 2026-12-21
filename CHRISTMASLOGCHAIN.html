@@ -129,7 +129,8 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            opacity: 0.95;
+            opacity: 0.55;
+            filter: saturate(0.85) contrast(0.95);
         }
         .board-svg {
             position: absolute;
@@ -137,6 +138,25 @@
             width: 100%;
             height: 100%;
         }
+        .board-node {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 9.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #111;
+            background: rgba(255,255,255,0.95);
+            border: 2px solid #0b1a2a;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+            z-index: 2;
+        }
+        .board-node.done { background: #2ecc71; color: #fff; }
+        .board-node.current { background: var(--xmas-gold); color: #0b1a2a; transform: translate(-50%, -50%) scale(1.28); z-index: 4; }
 
         .team-marker {
             position: absolute;
@@ -383,16 +403,16 @@
             <div class="board-wrap" id="board-wrap">
                 <img id="img-board" alt="Plansza" class="board-bg-img">
                 <svg class="board-svg" viewBox="0 0 1000 750" preserveAspectRatio="none">
-                    <polyline id="board-path" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 14"/>
+                    <polyline id="board-path" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 14"/>
                 </svg>
-                <div class="team-marker" id="team-marker" style="left: 90%; top: 26%;">START</div>
+                <div class="team-marker" id="team-marker" style="left: 8%; top: 14%;">START</div>
             </div>
             <div class="board-legend" id="board-legend"></div>
         </div>
 
         <div class="panel">
             <div id="screen-start">
-                <h2>Wybór drużyny (8 grup × 4 osoby)</h2>
+                <h2>Wybór drużyny (8 grup - max 4 osoby)</h2>
                 <p>Rozwiążcie <b>64 zadania</b>: obsługa klienta, magazynowanie, transport wewnętrzny, środki transportu oraz zaawansowana spedycja.</p>
                 <div class="teams-grid" id="teams-container"></div>
                 <div class="roster-box">
@@ -514,12 +534,20 @@
             "Biegun Północny Cargo", "Gwiazdkowi Logistycy", "Ekspres Laponia", "Mikołajowe Just-in-Time"
         ];
 
-        const boardCoords = [
-            [90, 26], [92, 39], [90, 52], [86, 65], [80, 77], [75, 86], [72, 72], [74, 58], [77, 44], [78, 30],
-            [74, 17], [65, 13], [58, 24], [60, 39], [62, 54], [60, 69], [54, 82], [44, 87], [34, 84], [28, 73],
-            [32, 60], [42, 54], [44, 41], [36, 31], [25, 37], [20, 50], [23, 64], [18, 77], [12, 65], [13, 50],
-            [17, 36], [26, 26], [37, 22], [46, 15], [38, 12], [28, 14], [20, 17], [15, 22], [13, 29], [15, 18]
-        ];
+        // 64 unikalne współrzędne (siatka 8x8 wężem) — zero nakładania się numerków 1..64
+        const boardCoords = (() => {
+            const coords = [];
+            const cols = 8, rows = 8;
+            for (let r = 0; r < rows; r++) {
+                const y = 12 + r * 11;
+                if (r % 2 === 0) {
+                    for (let c = 0; c < cols; c++) coords.push([8 + c * 12, y]);
+                } else {
+                    for (let c = cols - 1; c >= 0; c--) coords.push([8 + c * 12, y]);
+                }
+            }
+            return coords;
+        })();
 
         const questions = [
             // === 1. OBSŁUGA KLIENTA (1–6) ===
@@ -809,8 +837,22 @@
         function buildBoard() {
             const wrap = document.getElementById("board-wrap");
             const pathEl = document.getElementById("board-path");
-            if (pathEl) pathEl.setAttribute("points", "");
-            if (wrap) wrap.querySelectorAll(".board-node").forEach(n => n.remove());
+            const count = questions.length;
+            const points = boardCoords.slice(0, count);
+            if (pathEl) {
+                pathEl.setAttribute("points", points.map(([x, y]) => `${x * 10},${y * 7.5}`).join(" "));
+            }
+            wrap.querySelectorAll(".board-node").forEach(n => n.remove());
+
+            points.forEach(([x, y], idx) => {
+                const node = document.createElement("div");
+                node.className = "board-node";
+                node.id = `node-${idx}`;
+                node.style.left = x + "%";
+                node.style.top = y + "%";
+                node.textContent = idx + 1;
+                wrap.appendChild(node);
+            });
             renderLegend();
         }
 
@@ -830,12 +872,17 @@
         function moveMarker(stepIndex) {
             const marker = document.getElementById("team-marker");
             const clamped = Math.min(Math.max(stepIndex, 0), questions.length - 1);
-            const [x, y] = boardCoords[clamped % boardCoords.length];
+            const [x, y] = boardCoords[clamped];
             if (marker) {
                 marker.style.left = x + "%";
                 marker.style.top = y + "%";
                 marker.textContent = `${selectedTeam || "DRUŻYNA"} · ${clamped + 1}`;
             }
+            document.querySelectorAll(".board-node").forEach((n, i) => {
+                n.classList.remove("done", "current");
+                if (i < clamped) n.classList.add("done");
+                if (i === clamped) n.classList.add("current");
+            });
             const pill = document.getElementById("progress-pill");
             if (pill) pill.textContent = `Pole: ${clamped + 1} / ${questions.length}`;
         }
