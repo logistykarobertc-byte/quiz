@@ -826,21 +826,12 @@
         }
 
         function buildBoard() {
-            const wrap = document.getElementById("board-wrap");
-            const pathEl = document.getElementById("board-path");
-            pathEl.setAttribute("points", boardCoords.map(([x, y]) => `${x * 10},${y * 7.5}`).join(" "));
-
-            for (let idx = 0; idx < questions.length; idx++) {
-                const [x, y] = boardCoords[idx % boardCoords.length];
-                const node = document.createElement("div");
-                node.className = "board-node";
-                node.id = `node-${idx}`;
-                node.style.left = x + "%";
-                node.style.top = y + "%";
-                node.textContent = idx + 1;
-                wrap.appendChild(node);
-            }
-            renderLegend();
+    const wrap = document.getElementById("board-wrap");
+    const pathEl = document.getElementById("board-path");
+    if (pathEl) pathEl.setAttribute("points", "");
+    wrap.querySelectorAll(".board-node").forEach(n => n.remove());
+    renderLegend();
+}
         }
 
         function renderLegend(rowsOverride = null) {
@@ -856,21 +847,18 @@
             }).join("");
         }
 
-        function moveMarker(stepIndex) {
-            const marker = document.getElementById("team-marker");
-            const clamped = Math.min(Math.max(stepIndex, 0), questions.length - 1);
-            const [x, y] = boardCoords[clamped % boardCoords.length];
-            marker.style.left = x + "%";
-            marker.style.top = y + "%";
-            marker.textContent = `${selectedTeam || "DRUŻYNA"} · ${clamped + 1}`;
-
-            document.querySelectorAll(".board-node").forEach((n, i) => {
-                n.classList.remove("done", "current");
-                if (i < clamped) n.classList.add("done");
-                if (i === clamped) n.classList.add("current");
-            });
-            document.getElementById("progress-pill").textContent = `Pole: ${clamped + 1} / ${questions.length}`;
-        }
+function moveMarker(stepIndex) {
+    const marker = document.getElementById("team-marker");
+    const clamped = Math.min(Math.max(stepIndex, 0), questions.length - 1);
+    const [x, y] = boardCoords[clamped % boardCoords.length];
+    if (marker) {
+        marker.style.left = x + "%";
+        marker.style.top = y + "%";
+        marker.textContent = `${selectedTeam || "DRUŻYNA"} · ${clamped + 1}`;
+    }
+    const pill = document.getElementById("progress-pill");
+    if (pill) pill.textContent = `Pole: ${clamped + 1} / ${questions.length}`;
+}
 
         function initTeams() {
             const container = document.getElementById("teams-container");
