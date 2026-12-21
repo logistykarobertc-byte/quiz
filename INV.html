@@ -3,35 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz: Metody inwentaryzacji (1. klasa SPL.01)</title>
+    <title>Quiz: Metody inwentaryzacji (SPL.01)</title>
     <style>
-        /* ========== RESET I KOLORY ========== */
+        /* ========== ZMIENNE I RESET ========== */
         :root {
-            --bg-1: #0f172a;
-            --bg-2: #1e293b;
-            --bg-3: #1d4ed8;
+            --bg-dark: #0f172a;
+            --bg-slate: #1e293b;
+            --bg-accent: #1d4ed8;
             --surface: #ffffff;
             --surface-soft: #f8fafc;
             --surface-muted: #f1f5f9;
             --border: #e2e8f0;
             --border-strong: #cbd5e1;
-            --text-main: #0f172a;
+            --text: #0f172a;
             --text-muted: #475569;
             --text-light: #64748b;
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
             --primary-soft: #eff6ff;
-            --success: #059669;
-            --success-bg: #ecfdf5;
-            --success-border: #10b981;
-            --danger: #dc2626;
-            --danger-bg: #fef2f2;
-            --danger-border: #ef4444;
-            --warning: #d97706;
+            --ok: #059669;
+            --ok-bg: #ecfdf5;
+            --ok-border: #10b981;
+            --err: #dc2626;
+            --err-bg: #fef2f2;
+            --err-border: #ef4444;
+            --warn: #d97706;
             --radius-lg: 24px;
             --radius-md: 16px;
             --radius-sm: 12px;
-            --shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.4);
+            --shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.42);
             --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
         }
 
@@ -43,8 +43,8 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
-            color: var(--text-main);
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-slate) 55%, var(--bg-accent) 100%);
+            color: var(--text);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -54,16 +54,16 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* ========== KARTA GŁÓWNA ========== */
+        /* ========== KARTA APLIKACJI ========== */
         .app-card {
             width: 100%;
-            max-width: 760px;
+            max-width: 780px;
             background: var(--surface);
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow);
             overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.14);
-            animation: fadeIn 0.3s ease-out;
+            animation: fadeIn 0.28s ease-out;
         }
 
         .hidden {
@@ -77,14 +77,14 @@
 
         @keyframes pulseRed {
             0%, 100% {
-                color: var(--danger);
-                background-color: var(--danger-bg);
+                color: var(--err);
+                background-color: var(--err-bg);
                 border-color: #fca5a5;
             }
             50% {
                 color: #991b1b;
                 background-color: #fee2e2;
-                border-color: var(--danger);
+                border-color: var(--err);
             }
         }
 
@@ -112,7 +112,7 @@
             font-size: 12px;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.07em;
             color: var(--primary);
             background: var(--primary-soft);
             padding: 6px 14px;
@@ -123,7 +123,7 @@
         .start-title {
             font-size: 32px;
             font-weight: 800;
-            color: var(--bg-1);
+            color: var(--bg-dark);
             letter-spacing: -0.02em;
             margin-bottom: 12px;
             line-height: 1.2;
@@ -132,7 +132,7 @@
         .start-desc {
             font-size: 16px;
             color: var(--text-muted);
-            max-width: 540px;
+            max-width: 560px;
             margin: 0 auto 28px;
         }
 
@@ -177,7 +177,7 @@
         .info-value {
             font-size: 14px;
             font-weight: 700;
-            color: var(--text-main);
+            color: var(--text);
         }
 
         /* ========== PRZYCISKI ========== */
@@ -187,13 +187,13 @@
             justify-content: center;
             gap: 8px;
             font-family: inherit;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
-            padding: 14px 28px;
+            padding: 13px 24px;
             border-radius: var(--radius-md);
             border: none;
             cursor: pointer;
-            transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease;
         }
 
         .btn:active:not(:disabled) {
@@ -211,22 +211,33 @@
         }
 
         .btn-dark {
-            background: var(--bg-2);
+            background: var(--bg-slate);
             color: #ffffff;
         }
 
         .btn-dark:hover:not(:disabled) {
-            background: var(--bg-1);
+            background: var(--bg-dark);
         }
 
         .btn-outline {
             background: #ffffff;
-            color: var(--bg-2);
+            color: var(--bg-slate);
             border: 1.5px solid var(--border-strong);
         }
 
         .btn-outline:hover:not(:disabled) {
             background: var(--surface-soft);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            background: var(--surface-muted);
+            color: var(--text);
         }
 
         .btn:disabled {
@@ -236,7 +247,7 @@
             cursor: not-allowed;
         }
 
-        /* ========== EKRAN QUIZU ========== */
+        /* ========== NAGŁÓWEK QUIZU ========== */
         .quiz-header {
             background: var(--surface-soft);
             border-bottom: 1px solid var(--border);
@@ -262,7 +273,7 @@
         .counter {
             font-size: 15px;
             font-weight: 800;
-            color: var(--bg-2);
+            color: var(--bg-slate);
         }
 
         .live-score {
@@ -270,8 +281,8 @@
             font-weight: 700;
             padding: 4px 12px;
             border-radius: 999px;
-            background: var(--success-bg);
-            color: var(--success);
+            background: var(--ok-bg);
+            color: var(--ok);
             border: 1px solid #a7f3d0;
         }
 
@@ -283,7 +294,7 @@
             border-radius: var(--radius-sm);
             background: #ffffff;
             border: 1px solid var(--border-strong);
-            color: var(--bg-1);
+            color: var(--bg-dark);
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 15px;
             font-weight: 700;
@@ -310,6 +321,7 @@
             transition: width 0.35s ease;
         }
 
+        /* ========== TREŚĆ PYTANIA ========== */
         .quiz-body {
             padding: 28px 32px 32px;
         }
@@ -330,10 +342,10 @@
         }
 
         .question-text {
-            font-size: 21px;
+            font-size: 20px;
             font-weight: 700;
-            color: var(--bg-1);
-            line-height: 1.38;
+            color: var(--bg-dark);
+            line-height: 1.4;
             margin-bottom: 22px;
         }
 
@@ -356,8 +368,8 @@
             gap: 14px;
             cursor: pointer;
             font-family: inherit;
-            color: var(--text-main);
-            transition: all 0.16s ease;
+            color: var(--text);
+            transition: all 0.15s ease;
         }
 
         .option-btn:hover:not(:disabled) {
@@ -390,22 +402,22 @@
         }
 
         .option-btn.correct {
-            border-color: var(--success-border);
-            background: var(--success-bg);
+            border-color: var(--ok-border);
+            background: var(--ok-bg);
         }
 
         .option-btn.correct .option-letter {
-            background: var(--success-border);
+            background: var(--ok-border);
             color: #ffffff;
         }
 
         .option-btn.wrong {
-            border-color: var(--danger-border);
-            background: var(--danger-bg);
+            border-color: var(--err-border);
+            background: var(--err-bg);
         }
 
         .option-btn.wrong .option-letter {
-            background: var(--danger-border);
+            background: var(--err-border);
             color: #ffffff;
         }
 
@@ -422,17 +434,17 @@
             display: flex;
             align-items: flex-start;
             gap: 12px;
-            animation: fadeIn 0.25s ease-out;
+            animation: fadeIn 0.22s ease-out;
         }
 
         .explanation-box.is-correct {
-            background: var(--success-bg);
+            background: var(--ok-bg);
             border-color: #a7f3d0;
             color: #064e3b;
         }
 
         .explanation-box.is-wrong {
-            background: var(--danger-bg);
+            background: var(--err-bg);
             border-color: #fecaca;
             color: #7f1d1d;
         }
@@ -455,7 +467,10 @@
 
         .quiz-footer {
             display: flex;
-            justify-content: flex-end;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         /* ========== EKRAN KOŃCOWY ========== */
@@ -479,14 +494,14 @@
             box-shadow: var(--shadow-sm);
         }
 
-        .badge-high { background: #d1fae5; color: var(--success); }
+        .badge-high { background: #d1fae5; color: var(--ok); }
         .badge-mid { background: #dbeafe; color: var(--primary); }
-        .badge-low { background: #fef3c7; color: var(--warning); }
+        .badge-low { background: #fef3c7; color: var(--warn); }
 
         .result-rating {
             font-size: 30px;
             font-weight: 800;
-            color: var(--bg-1);
+            color: var(--bg-dark);
             margin-bottom: 6px;
         }
 
@@ -522,7 +537,7 @@
         .stat-value {
             font-size: 28px;
             font-weight: 800;
-            color: var(--bg-1);
+            color: var(--bg-dark);
         }
 
         .stat-value.blue {
@@ -545,7 +560,7 @@
         .summary-heading {
             font-size: 18px;
             font-weight: 800;
-            color: var(--bg-1);
+            color: var(--bg-dark);
             margin-bottom: 14px;
         }
 
@@ -582,7 +597,7 @@
         .summary-q {
             font-size: 14px;
             font-weight: 700;
-            color: var(--text-main);
+            color: var(--text);
         }
 
         .pill {
@@ -613,12 +628,12 @@
         @media (max-width: 640px) {
             body { padding: 10px; }
             .start-screen, .quiz-body, .result-screen { padding: 22px 16px; }
-            .quiz-header { padding: 16px 16px; }
+            .quiz-header { padding: 16px; }
             .start-title { font-size: 24px; }
             .question-text { font-size: 18px; }
             .info-grid, .stats-grid { grid-template-columns: 1fr; }
             .btn { width: 100%; }
-            .quiz-footer { justify-content: stretch; }
+            .quiz-footer { flex-direction: column-reverse; align-items: stretch; }
         }
     </style>
 </head>
@@ -635,10 +650,10 @@
                 </svg>
             </div>
 
-            <span class="badge-top">Poziom: średni (1. klasa) • Obsługa magazynów (SPL.01)</span>
+            <span class="badge-top">1. klasa • Obsługa magazynów (SPL.01)</span>
             <h1 class="start-title">Quiz: Metody inwentaryzacji</h1>
             <p class="start-desc">
-                Sprawdzian skupiony na <strong>metodach inwentaryzacji</strong> (spis z natury, uzgodnienie sald, weryfikacja dokumentów), doborze metod do składników majątku, sytuacjach magazynowych oraz podstawowych różnicach.
+                Sprawdzian z <strong>metod inwentaryzacji</strong> (spis z natury, uzgodnienie sald, weryfikacja dokumentów), doboru metod do składników majątku oraz praktycznych sytuacji magazynowych.
             </p>
 
             <div class="info-grid">
@@ -675,8 +690,8 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="info-label">Tryb</div>
-                        <div class="info-value">Kategorie + SVG</div>
+                        <div class="info-label">Poziom</div>
+                        <div class="info-value">Średni + SVG</div>
                     </div>
                 </div>
             </div>
@@ -726,6 +741,9 @@
                 </div>
 
                 <div class="quiz-footer">
+                    <button id="finish-early-btn" class="btn btn-ghost" type="button">
+                        Zakończ wcześniej
+                    </button>
                     <button id="next-btn" class="btn" type="button" disabled>
                         Następne pytanie
                     </button>
@@ -779,10 +797,10 @@
         document.addEventListener("DOMContentLoaded", function () {
             "use strict";
 
-            /* ========== 4 PROSTE ILUSTRACJE SVG (100% OFFLINE) ========== */
+            /* ========== ILUSTRACJE SVG (100% OFFLINE) ========== */
             function getSvgIllustration(type) {
                 if (type === "warehouse") {
-                    return '<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">' +
+                    return '<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Regały magazynowe i arkusz spisu z natury">' +
                         '<rect width="640" height="190" fill="#f1f5f9"/>' +
                         '<g stroke="#334155" stroke-width="4" fill="none">' +
                         '<line x1="60" y1="20" x2="60" y2="170"/>' +
@@ -811,7 +829,7 @@
                         '</svg>';
                 }
                 if (type === "balance") {
-                    return '<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">' +
+                    return '<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Potwierdzenie salda odcinki A i B">' +
                         '<rect width="640" height="190" fill="#eff6ff"/>' +
                         '<rect x="34" y="22" width="250" height="146" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>' +
                         '<rect x="34" y="22" width="250" height="32" rx="8" fill="#1d4ed8"/>' +
@@ -834,7 +852,7 @@
                         '</svg>';
                 }
                 if (type === "documents") {
-                    return '<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">' +
+                    return '<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Weryfikacja dokumentów i licencji">' +
                         '<rect width="640" height="190" fill="#f8fafc"/>' +
                         '<rect x="85" y="26" width="90" height="138" rx="6" fill="#1e3a8a"/>' +
                         '<rect x="100" y="44" width="60" height="42" rx="3" fill="#ffffff"/>' +
@@ -854,7 +872,7 @@
                         '</svg>';
                 }
                 if (type === "silo") {
-                    return '<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">' +
+                    return '<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Silos i waga magazynowa">' +
                         '<rect width="640" height="190" fill="#fefce8"/>' +
                         '<path d="M120 55 Q185 18 250 55 L250 142 L120 142 Z" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>' +
                         '<path d="M124 85 L246 85 L246 140 L124 140 Z" fill="#f59e0b" opacity="0.85"/>' +
@@ -876,7 +894,7 @@
                 {
                     category: "Spis z natury",
                     illustration: "warehouse",
-                    question: "Zespół spisowy liczy opakowania i narzędzia na regałach, ale nie ma przy tym osoby materialnie odpowiedzialnej ani jej oświadczenia. Co jest największym błędem organizacyjnym?",
+                    question: "Zespół spisowy liczy opakowania i narzędzia na regałach, ale nie ma przy tym osoby materialnie odpowiedzialnej ani jej oświadczenia. Co jest głównym błędem?",
                     options: [
                         "Brak udziału i oświadczenia osoby odpowiedzialnej za mienie",
                         "Użycie długopisu zamiast ołówka na arkuszu",
@@ -884,7 +902,7 @@
                         "Sprawdzenie stanu jakościowego towarów"
                     ],
                     correct: 0,
-                    explanation: "Spis z natury powinien odbywać się z udziałem osoby materialnie odpowiedzialnej oraz po pobraniu jej oświadczeń, aby uniknąć sporów o różnice."
+                    explanation: "Spis z natury przeprowadza się w obecności osoby materialnie odpowiedzialnej i po pobraniu jej oświadczeń, aby uniknąć sporów o różnice."
                 },
                 {
                     category: "Uzgodnienie sald",
@@ -915,7 +933,7 @@
                 {
                     category: "Sytuacja",
                     illustration: "silo",
-                    question: "W dużym silosie znajduje się cement luzem. Dokładne przeliczenie na sztuki jest niemożliwe, a waga samochodowa jest chwilowo niesprawna. Jakie podejście pomoże ustalić stan?",
+                    question: "W dużym silosie znajduje się cement luzem. Dokładne przeliczenie na sztuki jest niemożliwe, a waga jest chwilowo niesprawna. Jakie podejście pomoże ustalić stan?",
                     options: [
                         "Inwentaryzacja szacunkowa (np. pomiar objętości i przeliczenie na masę)",
                         "Wpisanie zera do arkusza spisowego",
@@ -923,7 +941,7 @@
                         "Pominięcie silosu do kolejnego roku"
                     ],
                     correct: 0,
-                    explanation: "Gdy dokładne ustalenie ilości jest utrudnione, stosuje się szacowanie (np. pomiar objętości/gęstości), a następnie weryfikuje dane."
+                    explanation: "Gdy dokładne ustalenie ilości jest utrudnione, stosuje się szacowanie (np. pomiar objętości i gęstości), a następnie weryfikuje dane."
                 },
                 {
                     category: "Uzgodnienie sald",
@@ -941,7 +959,7 @@
                 {
                     category: "Weryfikacja",
                     illustration: "documents",
-                    question: "Który z poniższych składników najtrafniej przypisać do weryfikacji dokumentów (porównania danych księgowych z dokumentacją)?",
+                    question: "Który z poniższych składników najtrafniej przypisać do weryfikacji dokumentów?",
                     options: [
                         "Gotówka w kasie podręcznej",
                         "Należności sporne i wątpliwe oraz grunty",
@@ -955,7 +973,7 @@
                     category: "Spis z natury",
                     question: "Podczas spisu z natury zespół zauważył kartony z zamokniętym towarem. Co należy zrobić na arkuszu spisowym?",
                     options: [
-                        "Wpisać ilość i zaznaczyć w uwagach uszkodzenie / obniżoną przydatność",
+                        "Wpisać ilość i zaznaczyć w uwagach uszkodzenie lub obniżoną przydatność",
                         "Wyrzucić kartony przed końcem spisu bez wpisu",
                         "Pominąć je, bo nie są pełnowartościowe",
                         "Zaliczyć je na konto uzgodnienia sald"
@@ -986,11 +1004,11 @@
                         "Gdy księgowa sprawdza podatek VAT"
                     ],
                     correct: 0,
-                    explanation: "Powierzone innym podmiotom własne składniki aktywów można potwierdzać w drodze uzgodnienia sald z przechowawcą."
+                    explanation: "Powierzone innym podmiotom własne składniki aktywów potwierdza się w drodze uzgodnienia sald z przechowawcą."
                 },
                 {
                     category: "Weryfikacja",
-                    question: "Dlaczego zobowiązania wobec urzędu skarbowego (zobowiązania publicznoprawne) bada się weryfikacją, a nie potwierdzeniem salda?",
+                    question: "Dlaczego zobowiązania wobec urzędu skarbowego bada się weryfikacją, a nie potwierdzeniem salda?",
                     options: [
                         "Bo urząd nie wystawia deklaracji",
                         "Bo podstawą są decyzje, deklaracje i przelewy w dokumentacji, a nie standardowe uzgodnienie jak z kontrahentem",
@@ -1023,7 +1041,7 @@
                         "Zmiana metody na szacunkową"
                     ],
                     correct: 0,
-                    explanation: "Kompensata polega na rozliczeniu niedoboru nadwyżką – dotyczy m.in. tej samej osoby odpowiedzialnej i podobnych składników (zasada mniejszej ilości i ceny)."
+                    explanation: "Kompensata polega na rozliczeniu niedoboru nadwyżką – dotyczy m.in. tej samej osoby odpowiedzialnej i podobnych składników."
                 },
                 {
                     category: "Uzgodnienie sald",
@@ -1040,7 +1058,7 @@
                 {
                     category: "Sytuacja",
                     illustration: "silo",
-                    question: "Po ulewie w magazynie stwierdzono niedobór 50 worków nawozu, które uległy rozpuszczeniu. Jak najtrafniej zakwalifikować ten niedobór na etapie wyjaśniania?",
+                    question: "Po ulewie w magazynie stwierdzono niedobór 50 worków nawozu, które uległy rozpuszczeniu. Jak zakwalifikować ten niedobór na etapie wyjaśniania?",
                     options: [
                         "Niedobór niezawiniony (zdarzenie losowe)",
                         "Nadwyżka ewidencyjna",
@@ -1103,18 +1121,18 @@
                     category: "Spis z natury",
                     question: "W jakim celu na końcu arkusza spisu z natury widnieją podpisy członków zespołu spisowego i osoby materialnie odpowiedzialnej?",
                     options: [
-                        "Dla potwierdzenia rzetelności spisu i zamknięcia danej strony/arkusza",
+                        "Dla potwierdzenia rzetelności spisu i zamknięcia arkusza",
                         "Wyłącznie jako ozdoba graficzna",
                         "Aby zastąpić zarządzenie kierownika",
                         "Aby pominąć wycenę pozycji"
                     ],
                     correct: 0,
-                    explanation: "Podpisy potwierdzają prawidłowość przeprowadzenia spisu oraz brak zastrzeżeń (lub pozwalają je formalnie zgłosić)."
+                    explanation: "Podpisy potwierdzają prawidłowość przeprowadzenia spisu oraz pozwalają formalnie zgłosić ewentualne zastrzeżenia."
                 },
                 {
                     category: "Sytuacja",
                     illustration: "silo",
-                    question: "Po zakończeniu spisu z natury i uzgodnień księgowa porównuje stany z ewidencją. Co jest kolejnym logicznym krokiem przed księgowaniem korekt?",
+                    question: "Po zakończeniu spisu z natury i uzgodnień księgowa porównuje stany z ewidencją. Co jest kolejnym krokiem przed księgowaniem korekt?",
                     options: [
                         "Ustalenie różnic, wyjaśnienie ich przyczyn i zaproponowanie sposobu rozliczenia",
                         "Natychmiastowe skasowanie kartotek magazynowych",
@@ -1127,9 +1145,9 @@
             ];
 
             /* ========== STAN APLIKACJI ========== */
-            var TOTAL_TIME = 8 * 60;
+            var TOTAL_TIME = 480; // 8 minut = 480 sekund
             var letters = ["A", "B", "C", "D"];
-            var quizData = baseQuizData.slice();
+            var quizData = [];
             var currentIndex = 0;
             var score = 0;
             var answeredCount = 0;
@@ -1137,11 +1155,15 @@
             var timerInterval = null;
             var userAnswers = [];
             var hasAnswered = false;
-            var lastShuffled = false;
+
+            /* ========== ELEMENTY DOM ========== */
             var startScreen = document.getElementById("start-screen");
             var quizScreen = document.getElementById("quiz-screen");
             var resultScreen = document.getElementById("result-screen");
 
+            var startBtn = document.getElementById("start-btn");
+            var finishEarlyBtn = document.getElementById("finish-early-btn");
+            var nextBtn = document.getElementById("next-btn");
             var restartBtn = document.getElementById("restart-btn");
             var shuffleRestartBtn = document.getElementById("shuffle-restart-btn");
             var toggleSummaryBtn = document.getElementById("toggle-summary-btn");
@@ -1167,6 +1189,54 @@
             var scorePercent = document.getElementById("score-percent");
             var timeTakenEl = document.getElementById("time-taken");
             var summaryContainer = document.getElementById("summary-container");
+            var summaryList = document.getElementById("summary-list");
+
+            /* ========== FUNKCJE POMOCNICZE ========== */
+            function shuffleArray(arr) {
+                var copy = arr.slice();
+                for (var i = copy.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var tmp = copy[i];
+                    copy[i] = copy[j];
+                    copy[j] = tmp;
+                }
+                return copy;
+            }
+
+            function formatTime(seconds) {
+                var safe = Math.max(0, Math.floor(seconds));
+                var mins = Math.floor(safe / 60);
+                var secs = safe % 60;
+                return (mins < 10 ? "0" : "") + mins + ":" + (secs < 10 ? "0" : "") + secs;
+            }
+
+            function updateTimerDisplay() {
+                timerDisplay.textContent = formatTime(timeLeft);
+                if (timeLeft <= 60) {
+                    timerBox.classList.add("timer-warning");
+                } else {
+                    timerBox.classList.remove("timer-warning");
+                }
+            }
+
+            function startTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                }
+                timeLeft = TOTAL_TIME;
+                updateTimerDisplay();
+
+                timerInterval = setInterval(function () {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        finishQuiz(true);
+                    }
+                }, 1000);
+            }
+
             function prepareQuizQuestions(shouldShuffle) {
                 var list = shouldShuffle ? shuffleArray(baseQuizData) : baseQuizData.slice();
                 return list.map(function (item) {
@@ -1207,9 +1277,9 @@
                 liveScore.textContent = "Wynik: " + score + " / " + answeredCount + " (" + pct + "%)";
             }
 
+            /* ========== LOGIKA QUIZU ========== */
             function startQuiz(shouldShuffle) {
-                lastShuffled = Boolean(shouldShuffle);
-                quizData = prepareQuizQuestions(lastShuffled);
+                quizData = prepareQuizQuestions(Boolean(shouldShuffle));
                 currentIndex = 0;
                 score = 0;
                 answeredCount = 0;
@@ -1234,7 +1304,6 @@
 
                 questionCounter.textContent = "Pytanie " + (currentIndex + 1) + " z " + quizData.length;
                 progressBar.style.width = Math.round(((currentIndex + 1) / quizData.length) * 100) + "%";
-
                 questionCategory.textContent = q.category;
 
                 if (q.illustration) {
@@ -1316,11 +1385,11 @@
                 if (isCorrect) {
                     explanationBox.classList.add("is-correct");
                     explanationIcon.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
-                    explanationTitle.textContent = "Super! Poprawna odpowiedź!";
+                    explanationTitle.textContent = "Dobrze! Poprawna odpowiedź.";
                 } else {
                     explanationBox.classList.add("is-wrong");
                     explanationIcon.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
-                    explanationTitle.textContent = "Tym razem nie. Poprawna to: " + letters[q.correct];
+                    explanationTitle.textContent = "Nie tym razem. Poprawna odpowiedź: " + letters[q.correct];
                 }
                 explanationText.textContent = q.explanation;
 
@@ -1340,6 +1409,7 @@
             function finishQuiz(timeExpired) {
                 if (timerInterval) {
                     clearInterval(timerInterval);
+                    timerInterval = null;
                 }
 
                 var elapsed = TOTAL_TIME - timeLeft;
@@ -1353,14 +1423,14 @@
                 timeTakenEl.textContent = formatTime(elapsed);
 
                 if (timeExpired) {
-                    resultSubtitle.textContent = "Skończył się czas (8 minut). Zobacz, jak Ci poszło!";
+                    resultSubtitle.textContent = "Czas minął (08:00). Oto podsumowanie Twoich odpowiedzi.";
                 } else {
                     resultSubtitle.textContent = "Ukończyłeś quiz z metod inwentaryzacji (1. klasa SPL.01).";
                 }
 
                 resultBadge.className = "result-badge";
                 if (percent >= 85) {
-                    resultRating.textContent = "Celująco! Świetna robota!";
+                    resultRating.textContent = "Celująco! Świetny wynik!";
                     resultBadge.classList.add("badge-high");
                     resultBadge.innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>';
                 } else if (percent >= 60) {
@@ -1368,7 +1438,7 @@
                     resultBadge.classList.add("badge-mid");
                     resultBadge.innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
                 } else {
-                    resultRating.textContent = "Warto spróbować jeszcze raz";
+                    resultRating.textContent = "Warto powtórzyć materiał";
                     resultBadge.classList.add("badge-low");
                     resultBadge.innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
                 }
@@ -1385,7 +1455,7 @@
                     var isCorrect = ans ? ans.isCorrect : false;
                     var selectedText = ans
                         ? letters[ans.selected] + ". " + item.options[ans.selected]
-                        : "Brak odpowiedzi (koniec czasu)";
+                        : "Brak odpowiedzi";
                     var correctText = letters[item.correct] + ". " + item.options[item.correct];
 
                     var card = document.createElement("div");
@@ -1432,6 +1502,9 @@
             /* ========== ZDARZENIA ========== */
             startBtn.addEventListener("click", function () {
                 startQuiz(false);
+            });
+            finishEarlyBtn.addEventListener("click", function () {
+                finishQuiz(false);
             });
             nextBtn.addEventListener("click", handleNext);
             restartBtn.addEventListener("click", function () {
