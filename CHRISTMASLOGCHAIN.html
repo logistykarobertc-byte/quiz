@@ -137,25 +137,6 @@
             width: 100%;
             height: 100%;
         }
-        .board-node {
-            position: absolute;
-            transform: translate(-50%, -50%);
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            font-size: 9.5px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #111;
-            background: rgba(255,255,255,0.94);
-            border: 2px solid #0b1a2a;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.45);
-            z-index: 2;
-        }
-        .board-node.done { background: #2ecc71; color: #fff; }
-        .board-node.current { background: var(--xmas-gold); transform: translate(-50%, -50%) scale(1.25); z-index: 3; }
 
         .team-marker {
             position: absolute;
@@ -826,12 +807,11 @@
         }
 
         function buildBoard() {
-    const wrap = document.getElementById("board-wrap");
-    const pathEl = document.getElementById("board-path");
-    if (pathEl) pathEl.setAttribute("points", "");
-    wrap.querySelectorAll(".board-node").forEach(n => n.remove());
-    renderLegend();
-}
+            const wrap = document.getElementById("board-wrap");
+            const pathEl = document.getElementById("board-path");
+            if (pathEl) pathEl.setAttribute("points", "");
+            if (wrap) wrap.querySelectorAll(".board-node").forEach(n => n.remove());
+            renderLegend();
         }
 
         function renderLegend(rowsOverride = null) {
@@ -847,18 +827,18 @@
             }).join("");
         }
 
-function moveMarker(stepIndex) {
-    const marker = document.getElementById("team-marker");
-    const clamped = Math.min(Math.max(stepIndex, 0), questions.length - 1);
-    const [x, y] = boardCoords[clamped % boardCoords.length];
-    if (marker) {
-        marker.style.left = x + "%";
-        marker.style.top = y + "%";
-        marker.textContent = `${selectedTeam || "DRUŻYNA"} · ${clamped + 1}`;
-    }
-    const pill = document.getElementById("progress-pill");
-    if (pill) pill.textContent = `Pole: ${clamped + 1} / ${questions.length}`;
-}
+        function moveMarker(stepIndex) {
+            const marker = document.getElementById("team-marker");
+            const clamped = Math.min(Math.max(stepIndex, 0), questions.length - 1);
+            const [x, y] = boardCoords[clamped % boardCoords.length];
+            if (marker) {
+                marker.style.left = x + "%";
+                marker.style.top = y + "%";
+                marker.textContent = `${selectedTeam || "DRUŻYNA"} · ${clamped + 1}`;
+            }
+            const pill = document.getElementById("progress-pill");
+            if (pill) pill.textContent = `Pole: ${clamped + 1} / ${questions.length}`;
+        }
 
         function initTeams() {
             const container = document.getElementById("teams-container");
