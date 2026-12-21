@@ -128,7 +128,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            opacity: 0.92;
+            opacity: 0.95;
         }
         .board-svg {
             position: absolute;
@@ -350,7 +350,7 @@
         <div class="panel">
             <div id="screen-start">
                 <h2>Wybór drużyny (8 grup × 4 osoby)</h2>
-                <p>Rozwiążcie <b>40 zadań</b>: obsługa klienta, magazynowanie (składowanie, urządzenia, palety, WMS, WZ/PZ/MM/RW/PW, kompletacja), transport wewnętrzny oraz środki transportu (naczepy, listy przewozowe, dystans przy 80 km/h).</p>
+                <p>Rozwiążcie <b>40 zadań</b>: obsługa klienta, magazynowanie, transport wewnętrzny oraz środki transportu.</p>
                 <div class="teams-grid" id="teams-container"></div>
                 <div>
                     <button class="btn btn-green" onclick="startQuiz()">Start gry 🚀</button>
@@ -369,7 +369,7 @@
                 <div class="elf-helper">
                     <img id="img-elf" alt="Elf">
                     <div style="flex:1;">
-                        <button class="btn btn-hint" id="hint-btn" onclick="useHint()">💡 Podpowiedź Elfa (-2 pkt)</button>
+                        <button class="btn btn-hint" id="hint-btn" onclick="useHint()">💡 Podpowiedź Elfa (-1 pkt)</button>
                         <div id="hint-text" class="hint-box hidden"></div>
                     </div>
                 </div>
@@ -419,15 +419,24 @@
             "data:image/svg+xml;utf8," +
             encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="180"><rect width="420" height="180" rx="12" fill="#e2e8f0"/><text x="210" y="96" font-size="18" font-family="sans-serif" fill="#0f172a" text-anchor="middle">${label}</text></svg>`);
 
-       const ASSETS = {
-    sleigh: imgUrl("s. claus 2.jpeg"),
-    tree: imgUrl("s. claus 3.jpeg"),
-    elf: imgUrl("elf 1.jpeg"),
-    board: imgUrl("plansza.webp")
-};
+        const ASSETS = {
+            sleigh: imgUrl("s. claus 2.jpeg"),
+            tree: imgUrl("s. claus 3.jpeg"),
+            elf: imgUrl("elf 1.jpeg"),
+            board: imgUrl("plansza.webp")
+        };
 
         const photoCard = (file, alt) =>
             `<div class="photo-card"><img src="${imgUrl(file)}" alt="${alt}" loading="lazy" onerror="this.onerror=null;this.src='${svgFallback(alt)}';"></div>`;
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
 
         const teams = [
             "Ekipa Renifera Rudolfa", "Szybkie Sanie Sp. z o.o.", "Elfy z Magazynu Głównego", "Śnieżny Łańcuch Dostaw",
@@ -442,433 +451,396 @@
         ];
 
         const questions = [
-            // === 1. OBSŁUGA KLIENTA (etapy 1–6) ===
+            // === 1. OBSŁUGA KLIENTA (1–6) ===
             {
                 type: "abcd",
-                category: "Obsługa klienta · SLA i reklamacje",
-                question: "Klient zgłasza brak 2 kartonów z zamówionej partii prezentów. Jaki jest pierwszy prawidłowy krok w obsłudze klienta?",
-                hint: "Potwierdzenie zgłoszenia i weryfikacja dokumentacji wydania.",
-                options: [
-                    "Rejestracja reklamacji, weryfikacja WZ/protokołu i podanie klientowi numeru sprawy",
-                    "Odmowa kontaktu do czasu zakończenia okresu świątecznego",
-                    "Wystawienie korekty bez sprawdzenia stanu magazynowego",
-                    "Odesłanie klienta do przewoźnika bez notatki w CRM/ERP"
-                ],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "erp_fill",
-                category: "Obsługa klienta · KPI (OTIF)",
-                question: "W grudniu zrealizowano 400 zamówień klientów, z czego 380 dotarło na czas i bez braków. Oblicz wskaźnik OTIF w procentach.",
-                hint: "(380 / 400) × 100.",
-                fields: [{ id: "otif_ok", label: "OTIF (% — tylko liczba):", expected: "95" }],
-                points: 20
-            },
-            {
-                type: "abcd",
-                category: "Obsługa klienta · Poziom obsługi",
-                question: "Który wskaźnik najlepiej opisuje dostępność towaru „od ręki” w momencie złożenia zamówienia przez klienta?",
-                hint: "Chodzi o gotowość do wysyłki z zapasu.",
-                options: ["Fill Rate (wskaźnik realizacji zamówień)", "Tare Weight", "Demurrage", "Cross-docking"],
-                answer: 0,
-                points: 15
-            },
-            {
-                type: "abcd",
-                category: "Obsługa klienta · Komunikacja",
-                question: "Z powodu korków na trasie dostawa opóźni się o 3 godziny. Co należy zrobić w pierwszej kolejności?",
-                hint: "Proaktywna informacja ogranicza koszty kar i reklamacji.",
-                options: [
-                    "Poinformować klienta z wyprzedzeniem i uzgodnić nowe okno czasowe",
-                    "Poczekać aż kierowca dojedzie i wyjaśnić sytuację na bramie",
-                    "Anulować zamówienie w systemie bez zgody klienta",
-                    "Zmienić status na „doręczono” dla statystyk"
-                ],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "abcd",
-                category: "Obsługa klienta · Zwroty",
-                question: "Jak nazywa się proces obsługi zwrotów konsumenckich, reklamacji i opakowań zwrotnych?",
-                hint: "Logistyka w przeciwnym kierunku niż dostawa.",
-                options: ["Reverse logistics (logistyka zwrotów)", "Milk-run", "Just-in-sequence", "Cabotage"],
-                answer: 0,
-                points: 15
-            },
-            {
-                type: "match",
-                category: "Obsługa klienta · Pojęcia",
-                question: "Połącz pojęcia obsługi klienta z ich znaczeniem:",
-                hint: "Dopasuj skrót lub termin do funkcji.",
-                pairs: [
-                    { left: "Lead time", right: "Czas od zamówienia do dostawy" },
-                    { left: "SLA", right: "Uzgodniony poziom świadczenia usług" },
-                    { left: "Backorder", right: "Zaległe zamówienie oczekujące na towar" },
-                    { left: "POD", right: "Potwierdzenie odbioru dostawy" }
-                ],
-                points: 20
-            },
-
-            // === 2. MAGAZYNOWANIE (etapy 7–20) ===
-            {
-                type: "visual",
-                category: "Magazynowanie · Dokumenty WMS",
-                question: "Rozpoznaj dokument przyjęcia towaru od dostawcy zewnętrznego:",
-                hint: "Przyjęcie Zewnętrzne.",
-                visualHTML: photoCard("pz.jpeg", "Dokument PZ"),
-                options: ["PZ", "WZ", "MM", "RW"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Magazynowanie · Dokumenty WMS",
-                question: "Jaki dokument magazynowy potwierdza wydanie towaru na zewnątrz dla odbiorcy?",
-                hint: "Wydanie Zewnętrzne.",
-                visualHTML: photoCard("wz.webp", "Dokument WZ"),
-                options: ["PZ", "WZ", "MM", "RW"],
+                category: "Obsługa klienta",
+                question: "Odbiorca zgłasza brak 2 kartonów w przesyłce. Co należy zrobić najpierw?",
+                hint: "Obsługa zgłoszenia",
+                options: ["Zostawić sprawę bez wpisu", "Przyjąć zgłoszenie, sprawdzić zapisy wydania i nadać numer", "Wystawić korektę bez kontroli stanu", "Odesłać do działu kadr"],
                 answer: 1,
                 points: 10
             },
             {
+                type: "abcd",
+                category: "Obsługa klienta",
+                question: "Dostawa będzie opóźniona o 2 godziny. Jak postąpić?",
+                hint: "Kontakt z odbiorcą",
+                options: ["Poczekać aż kierowca dojedzie", "Anulować zamówienie", "Uprzedzić odbiorcę i ustalić nowy termin", "Zmienić status na doręczone"],
+                answer: 2,
+                points: 10
+            },
+            {
+                type: "erp_fill",
+                category: "Obsługa klienta",
+                question: "Na 100 zamówień 90 dotarło na czas i w komplecie. Jaki to procent?",
+                hint: "Procent",
+                fields: [{ id: "otif_ok", label: "Wynik (tylko liczba):", expected: "90" }],
+                points: 15
+            },
+            {
+                type: "abcd",
+                category: "Obsługa klienta",
+                question: "Jak nazywa się przyjmowanie zwrotów od odbiorców i reklamacji?",
+                hint: "Kierunek przepływu",
+                options: ["Załadunek czołowy", "Odprawa celna", "Inwentaryzacja roczna", "Logistyka zwrotów"],
+                answer: 3,
+                points: 10
+            },
+            {
+                type: "abcd",
+                category: "Obsługa klienta",
+                question: "Co najlepiej potwierdza odebranie towaru przez klienta?",
+                hint: "Potwierdzenie",
+                options: ["Podpisany druk odbioru", "Rozmowa telefoniczna", "Zapowiedź mailowa", "Zdjęcie regału"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "match",
+                category: "Obsługa klienta",
+                question: "Połącz pojęcia z opisami:",
+                hint: "Dopasowanie",
+                pairs: [
+                    { left: "Reklamacja", right: "Zgłoszenie wady lub braku" },
+                    { left: "Zwrot", right: "Odesłanie towaru przez klienta" },
+                    { left: "Termin dostawy", right: "Ustalony czas przyjazdu" },
+                    { left: "Kompletność", right: "Zgadza się ilość i asortyment" }
+                ],
+                points: 15
+            },
+
+            // === 2. MAGAZYNOWANIE (7–20) ===
+            {
                 type: "visual",
-                category: "Magazynowanie · Dokumenty WMS",
-                question: "Który dokument stosuje się przy przesunięciu zapasów między dwoma magazynami tej samej firmy?",
-                hint: "Przesunięcie Międzymagazynowe.",
-                visualHTML: photoCard("mm.jpeg", "Dokument MM"),
-                options: ["PZ", "WZ", "MM", "RW"],
+                category: "Magazynowanie",
+                question: "Rozpoznaj druk widoczny na zdjęciu:",
+                hint: "Druk magazynowy",
+                visualHTML: photoCard("pz.jpeg", "Druk magazynowy"),
+                options: ["WZ", "MM", "PZ", "RW"],
                 answer: 2,
                 points: 10
             },
             {
                 type: "visual",
-                category: "Magazynowanie · Dokumenty WMS",
-                question: "Jaki dokument rejestruje wewnętrzne pobranie materiałów (np. na potrzeby utrzymania ruchu)?",
-                hint: "Rozchód Wewnętrzny.",
-                visualHTML: photoCard("rw.webp", "Dokument RW"),
-                options: ["PZ", "WZ", "MM", "RW"],
-                answer: 3,
-                points: 10
-            },
-            {
-                type: "erp_fill",
-                category: "Magazynowanie · Dokument PW",
-                question: "Dział produkcji przekazał 500 szt. gotowych zestawów (SKU: ZAB-05) do magazynu. Wpisz skrót dokumentu przyjęcia wyrobu gotowego (PW).",
-                hint: "Przyjęcie Wewnętrzne.",
-                fields: [{ id: "pw_doc", label: "Dokument (PZ/WZ/MM/RW/PW):", expected: "PW" }],
-                points: 15
-            },
-            {
-                type: "match",
-                category: "Magazynowanie · Komplet dokumentów",
-                question: "Połącz skróty dokumentów magazynowych z ich operacją:",
-                hint: "Zwróć uwagę na kierunek przepływu.",
-                pairs: [
-                    { left: "PZ", right: "Przyjęcie zewnętrzne od dostawcy" },
-                    { left: "WZ", right: "Wydanie zewnętrzne do klienta" },
-                    { left: "MM", right: "Przesunięcie międzymagazynowe" },
-                    { left: "RW", right: "Rozchód wewnętrzny" }
-                ],
-                points: 20
-            },
-            {
-                type: "visual",
-                category: "Magazynowanie · Palety",
-                question: "Zidentyfikuj standardową paletę wymienną widoczną na zdjęciu:",
-                hint: "Wymiary 1200 × 800 mm.",
-                visualHTML: photoCard("paleta euro.jpeg", "Paleta EUR"),
-                options: ["Paleta EUR", "Skrzyniopaleta", "Paleta z nadstawkami", "Paleta plastikowa"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Magazynowanie · Palety",
-                question: "Jaki element zwiększa wysokość ładunku na palecie bez trwałego sklejania kartonów?",
-                hint: "Składane ramy na zawiasach.",
-                visualHTML: photoCard("nadstawki.png", "Paleta z nadstawkami"),
-                options: ["Nadstawki paletowe", "Folia stretch", "Kątowniki", "Płozy"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Magazynowanie · Składowanie",
-                question: "Rozpoznaj jednostkę ładunkową widoczną na zdjęciu:",
-                hint: "Sztywny pojemnik z podstawą paletową.",
-                visualHTML: photoCard("skrzyniopaleta.webp", "Skrzyniopaleta"),
-                options: ["Paleta EUR", "Skrzyniopaleta", "Paleta ażurowa", "Wózek platformowy"],
+                category: "Magazynowanie",
+                question: "Rozpoznaj druk widoczny na zdjęciu:",
+                hint: "Druk magazynowy",
+                visualHTML: photoCard("wz.jpeg", "Druk magazynowy"),
+                options: ["PZ", "WZ", "RW", "MM"],
                 answer: 1,
                 points: 10
             },
             {
                 type: "visual",
-                category: "Magazynowanie · Składowanie",
-                question: "Jaki rodzaj palety przedstawia zdjęcie?",
-                hint: "Tworzywo sztuczne odporne na wilgoć.",
-                visualHTML: photoCard("plastikowa.jpeg", "Paleta plastikowa"),
-                options: ["Paleta plastikowa", "Paleta EUR", "Nadstawka", "Kontener lotniczy"],
+                category: "Magazynowanie",
+                question: "Rozpoznaj druk widoczny na zdjęciu:",
+                hint: "Druk magazynowy",
+                visualHTML: photoCard("mm.jpeg", "Druk magazynowy"),
+                options: ["RW", "PZ", "WZ", "MM"],
+                answer: 3,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie",
+                question: "Rozpoznaj druk widoczny na zdjęciu:",
+                hint: "Druk magazynowy",
+                visualHTML: photoCard("rw.jpeg", "Druk magazynowy"),
+                options: ["RW", "MM", "PZ", "WZ"],
+                answer: 0,
+                points: 10
+            },
+            {
+                type: "erp_fill",
+                category: "Magazynowanie",
+                question: "Dział produkcji przekazał 500 szt. gotowych zestawów do magazynu. Wpisz dwuliterowy skrót tego przyjęcia.",
+                hint: "Skrót",
+                fields: [{ id: "pw_doc", label: "Skrót:", expected: "PW" }],
+                points: 15
+            },
+            {
+                type: "match",
+                category: "Magazynowanie",
+                question: "Połącz skróty z operacjami:",
+                hint: "Dopasowanie",
+                pairs: [
+                    { left: "PZ", right: "Przyjęcie od dostawcy" },
+                    { left: "WZ", right: "Wydanie dla klienta" },
+                    { left: "MM", right: "Przesunięcie między magazynami" },
+                    { left: "RW", right: "Pobranie wewnętrzne" },
+                    { left: "PW", right: "Przyjęcie z produkcji" }
+                ],
+                points: 20
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie",
+                question: "Rozpoznaj nośnik na zdjęciu:",
+                hint: "Nośnik",
+                visualHTML: photoCard("paleta euro.jpeg", "Nośnik"),
+                options: ["Skrzyniopaleta", "Paleta EUR", "Paleta plastikowa", "Nadstawka"],
+                answer: 1,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie",
+                question: "Rozpoznaj element na zdjęciu:",
+                hint: "Wyposażenie",
+                visualHTML: photoCard("nadstawki.png", "Wyposażenie"),
+                options: ["Folia bąbelkowa", "Taśma klejąca", "Nadstawki paletowe", "Kątowniki"],
+                answer: 2,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie",
+                question: "Rozpoznaj jednostkę na zdjęciu:",
+                hint: "Jednostka",
+                visualHTML: photoCard("skrzyniopaleta.jpeg", "Jednostka"),
+                options: ["Wózek ręczny", "Regał", "Paleta EUR", "Skrzyniopaleta"],
+                answer: 3,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Magazynowanie",
+                question: "Rozpoznaj nośnik na zdjęciu:",
+                hint: "Nośnik",
+                visualHTML: photoCard("plastikowa.jpeg", "Nośnik"),
+                options: ["Paleta plastikowa", "Paleta EUR", "Nadstawka", "Kontener"],
                 answer: 0,
                 points: 10
             },
             {
                 type: "abcd",
-                category: "Magazynowanie · Metody rotacji",
-                question: "Dla artykułów spożywczych z krótkim terminem przydatności w WMS stosuje się przede wszystkim:",
-                hint: "First Expired, First Out.",
-                options: ["FEFO", "LIFO", "HIFO", "Losowe wydanie"],
-                answer: 0,
-                points: 15
+                category: "Magazynowanie",
+                question: "Którą partię pierników z krótką datą ważności należy wydać jako pierwszą?",
+                hint: "Rotacja",
+                options: ["Najdroższą", "Z najkrótszym terminem ważności", "Z samego tyłu regału", "Dowolną"],
+                answer: 1,
+                points: 10
             },
             {
                 type: "abcd",
-                category: "Magazynowanie · System WMS",
-                question: "Co jest głównym zadaniem systemu WMS (Warehouse Management System)?",
-                hint: "Sterowanie procesami wewnątrz magazynu.",
-                options: [
-                    "Zarządzanie lokalizacjami, przyjęciami, kompletacją i wydaniami w magazynie",
-                    "Obsługa księgowości podatkowej i płac",
-                    "Projektowanie karoserii pojazdów",
-                    "Wystawianie polis OC przewoźnika"
-                ],
-                answer: 0,
-                points: 15
+                category: "Magazynowanie",
+                question: "Do czego służy system WMS?",
+                hint: "System",
+                options: ["Do malowania naczep", "Do wypłaty pensji", "Do zarządzania towarem i lokalizacjami", "Do tankowania paliwa"],
+                answer: 2,
+                points: 10
             },
             {
                 type: "abcd",
-                category: "Magazynowanie · Kompletacja",
-                question: "W kompletacji „po fali / partiami” (batch picking) magazynier:",
-                hint: "Jednym przejazdem zbiera towar dla kilku zamówień.",
-                options: [
-                    "Pobiera pozycje dla wielu zamówień naraz, a potem je sortuje/rozdziela",
-                    "Realizuje wyłącznie jedno zamówienie na zmianę",
-                    "Pomija skanowanie kodów kreskowych",
-                    "Wydaje towar bez dokumentu WZ"
-                ],
-                answer: 0,
-                points: 15
+                category: "Magazynowanie",
+                question: "Na czym polega kompletacja?",
+                hint: "Proces",
+                options: ["Na sprzątaniu ramp", "Na wystawianiu faktury", "Na przeglądzie auta", "Na pobraniu towarów według listy do wysyłki"],
+                answer: 3,
+                points: 10
             },
             {
                 type: "abcd",
-                category: "Magazynowanie · Składowanie",
-                question: "Jak nazywa się operacja przeładunku bezpośredniego z dostawy na wysyłkę bez odkładania na regał?",
-                hint: "Skraca czas pobytu towaru w magazynie.",
-                options: ["Cross-docking", "Inwentaryzacja ciągła", "Paletyzacja ręczna", "Konsolidacja celna"],
+                category: "Magazynowanie",
+                question: "Co oznacza przeładunek bezpośredni bez odkładania na regał?",
+                hint: "Operacja",
+                options: ["Szybkie przeniesienie z dostawy na wysyłkę", "Roczne składowanie", "Pakowanie w skrzynie", "Liczenie raz na 5 lat"],
                 answer: 0,
-                points: 15
+                points: 10
             },
 
-            // === 3. TRANSPORT WEWNĘTRZNY (etapy 21–30) ===
+            // === 3. TRANSPORT WEWNĘTRZNY (21–30) ===
             {
                 type: "visual",
-                category: "Transport wewnętrzny · Wózki",
-                question: "Rozpoznaj urządzenie do krótkiego transportu poziomego palet:",
-                hint: "Ręczny wózek unoszący.",
-                visualHTML: photoCard("paleciak.jpeg", "Wózek paletowy ręczny"),
-                options: ["Wózek paletowy ręczny (paleciak)", "Reach truck", "Wózek systemowy VNA", "Naczepa kurtynowa"],
+                category: "Transport wewnętrzny",
+                question: "Rozpoznaj urządzenie na zdjęciu:",
+                hint: "Sprzęt",
+                visualHTML: photoCard("paleciak.jpeg", "Sprzęt"),
+                options: ["Reach truck", "Paleciak", "Wózek systemowy", "Naczepa"],
+                answer: 1,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Transport wewnętrzny",
+                question: "Rozpoznaj urządzenie na zdjęciu:",
+                hint: "Sprzęt",
+                visualHTML: photoCard("reach truck.jpeg", "Sprzęt"),
+                options: ["Paleciak", "Wózek platformowy", "Reach truck", "Wywrotka"],
+                answer: 2,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Transport wewnętrzny",
+                question: "Gdzie najlepiej sprawdzi się urządzenie ze zdjęcia?",
+                hint: "Zastosowanie",
+                visualHTML: photoCard("wozek systemowy.png", "Sprzęt"),
+                options: ["Na budowie w błocie", "W transporcie morskim", "Na parkingu", "W wąskich korytarzach regałowych"],
+                answer: 3,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Transport wewnętrzny",
+                question: "Do czego służy urządzenie ze zdjęcia?",
+                hint: "Zastosowanie",
+                visualHTML: photoCard("platformowy.jpeg", "Sprzęt"),
+                options: ["Do przewozu paczek i drobnicy", "Do podnoszenia kontenerów", "Do kopania rowów", "Do holowania tirów"],
                 answer: 0,
                 points: 10
             },
             {
                 type: "visual",
-                category: "Transport wewnętrzny · Wózki",
-                question: "Jaki wózek wysokiego składowania widnieje na zdjęciu?",
-                hint: "Wysuwany maszt / karetka widłowa.",
-                visualHTML: photoCard("reach truck.jpeg", "Reach truck"),
-                options: ["Reach truck", "Paleciak", "Wózek platformowy", "Wózek wywrotka"],
-                answer: 0,
+                category: "Transport wewnętrzny",
+                question: "Rozpoznaj sprzęt na zdjęciu:",
+                hint: "Sprzęt",
+                visualHTML: photoCard("kolektor.webp", "Sprzęt"),
+                options: ["Foliowarka", "Kolektor danych", "Waga", "Drukarka"],
+                answer: 1,
                 points: 10
             },
             {
                 type: "visual",
-                category: "Transport wewnętrzny · Wózki",
-                question: "Zidentyfikuj wózek przeznaczony do pracy w bardzo wąskich korytarzach:",
-                hint: "Very Narrow Aisle.",
-                visualHTML: photoCard("wozek systemowy.webp", "Wózek systemowy VNA"),
-                options: ["Wózek systemowy VNA", "Wózek platformowy", "Paleta EUR", "Dokument MM"],
-                answer: 0,
+                category: "Transport wewnętrzny",
+                question: "Rozpoznaj sprzęt na zdjęciu:",
+                hint: "Sprzęt",
+                visualHTML: photoCard("scaner 1.jpg", "Sprzęt"),
+                options: ["Paleciak", "Skrzyniopaleta", "Skaner kodów", "List"],
+                answer: 2,
                 points: 10
             },
             {
                 type: "visual",
-                category: "Transport wewnętrzny · Wózki",
-                question: "Do czego najlepiej nadaje się urządzenie widoczne na zdjęciu?",
-                hint: "Niska platforma do drobnicy i paczek.",
-                visualHTML: photoCard("platformowy.webp", "Wózek platformowy"),
-                options: [
-                    "Transport drobnicy i pojemników na krótkich dystansach",
-                    "Składowanie na wysokości 14 m",
-                    "Przewóz materiałów sypkich w wywrocie",
-                    "Odprawa celna"
-                ],
-                answer: 0,
+                category: "Transport wewnętrzny",
+                question: "Do czego służy oznaczenie ze zdjęcia?",
+                hint: "Oznaczenie",
+                visualHTML: photoCard("GS1-1200x800.webp", "Oznaczenie"),
+                options: ["Do opłaty autostrady", "Do przeglądu auta", "Do rozliczenia VAT", "Do identyfikacji towarów i jednostek"],
+                answer: 3,
                 points: 10
             },
             {
                 type: "visual",
-                category: "Transport wewnętrzny · Auto-ID",
-                question: "Jakie urządzenie mobilne widnieje na zdjęciu?",
-                hint: "Wykorzystywane w WMS do potwierdzania operacji.",
-                visualHTML: photoCard("kolektor.webp", "Kolektor danych"),
-                options: ["Kolektor danych (terminal mobilny)", "Waga najazdowa", "Foliowarka", "Drukarka fiskalna"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Transport wewnętrzny · Auto-ID",
-                question: "Rozpoznaj sprzęt do odczytu kodów kreskowych/2D:",
-                hint: "Stanowisko pakowania lub kompletacji.",
-                visualHTML: photoCard("scaner 1.webp", "Skaner kodów"),
-                options: ["Skaner kodów", "Wózek VNA", "Skrzyniopaleta", "List przewozowy"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Transport wewnętrzny · Etykiety",
-                question: "Do czego służy standard przedstawiony na etykiecie?",
-                hint: "Globalna identyfikacja jednostek logistycznych i towarów.",
-                visualHTML: photoCard("GS1-1200x800.webp", "Etykieta GS1"),
-                options: ["Identyfikacja GS1 / kody logistyczne", "Homologacja silnika", "Rejestr czasu pracy", "Polisa ubezpieczeniowa"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Transport wewnętrzny · Etykiety",
-                question: "Co przedstawia oznaczenie widoczne na paczce?",
-                hint: "Etykieta wysyłkowa / manipulacyjna.",
-                visualHTML: photoCard("log label.webp", "Etykieta logistyczna"),
-                options: ["Etykieta logistyczna", "Karta gwarancyjna", "Faktura proforma", "Certyfikat ISO"],
+                category: "Transport wewnętrzny",
+                question: "Co przedstawia oznaczenie na zdjęciu?",
+                hint: "Oznaczenie",
+                visualHTML: photoCard("log label.jpeg", "Oznaczenie"),
+                options: ["Etykieta wysyłkowa", "Instrukcja TV", "Paragon", "Dowód rejestracyjny"],
                 answer: 0,
                 points: 10
             },
             {
                 type: "abcd",
-                category: "Transport wewnętrzny · BHP",
-                question: "Co jest kluczowe przed wjazdem wózkiem widłowym do naczepy?",
-                hint: "Sprawdzenie nośności, hamulców i zabezpieczenia.",
-                options: [
-                    "Zablokowanie kół naczepy, sprawdzenie mostka najazdowego i nośności",
-                    "Wyłączenie świateł ostrzegawczych",
-                    "Jazda z ładunkiem uniesionym na maks. wysokość",
-                    "Pominięcie oględzin podłogi naczepy"
-                ],
-                answer: 0,
-                points: 15
+                category: "Transport wewnętrzny",
+                question: "Co należy wykonać przed wjazdem wózkiem do naczepy?",
+                hint: "BHP",
+                options: ["Zostawić auto na luzie", "Zablokować koła i sprawdzić mostek", "Podnieść widły na maksa", "Zasłonić światła"],
+                answer: 1,
+                points: 10
             },
             {
                 type: "abcd",
-                category: "Transport wewnętrzny · Etykiety",
-                question: "Dlaczego w strefie kompletacji stosuje się skanowanie lokalizacji (regału) oraz towaru?",
-                hint: "Eliminuje pomyłki „zły towar / złe miejsce”.",
-                options: [
-                    "Aby potwierdzić podwójnie poprawność pobrania (miejsce + SKU)",
-                    "Aby zwiększyć wagę przesyłki",
-                    "Aby skrócić czas ważności etykiety",
-                    "Tylko do celów księgowych"
-                ],
-                answer: 0,
-                points: 15
+                category: "Transport wewnętrzny",
+                question: "Po co skanuje się lokalizację i towar podczas kompletacji?",
+                hint: "Kontrola",
+                options: ["Dla dźwięku", "Dla zmniejszenia wagi", "Dla uniknięcia pomyłek", "Nie ma znaczenia"],
+                answer: 2,
+                points: 10
             },
 
-            // === 4. ŚRODKI TRANSPORTU (etapy 31–40) ===
+            // === 4. ŚRODKI TRANSPORTU (31–40) ===
             {
                 type: "visual",
-                category: "Środki transportu · Naczepy",
-                question: "Rozpoznaj naczepę umożliwiającą szybki załadunek boczny:",
-                hint: "Przesuwane boki plandekowe.",
-                visualHTML: photoCard("kurtynowa.jpeg", "Naczepa kurtynowa"),
-                options: ["Naczepa kurtynowa", "Naczepa wywrotka", "Naczepa niskopodwoziowa", "Cysterna"],
+                category: "Środki transportu",
+                question: "Rozpoznaj zabudowę na zdjęciu:",
+                hint: "Zabudowa",
+                visualHTML: photoCard("kurtynowa.jpeg", "Zabudowa"),
+                options: ["Wywrotka", "Niskopodwoziowa", "Cysterna", "Kurtynowa"],
+                answer: 3,
+                points: 10
+            },
+            {
+                type: "visual",
+                category: "Środki transportu",
+                question: "Rozpoznaj zabudowę na zdjęciu:",
+                hint: "Zabudowa",
+                visualHTML: photoCard("nikopodwoziowa.jpeg", "Zabudowa"),
+                options: ["Niskopodwoziowa", "Kurtynowa", "Chłodnia", "Furgon"],
                 answer: 0,
                 points: 10
             },
             {
                 type: "visual",
-                category: "Środki transportu · Naczepy",
-                question: "Jaki typ naczepy widnieje na zdjęciu?",
-                hint: "Obniżony pokład do ładunków ponadgabarytowych.",
-                visualHTML: photoCard("nikopodwoziowa.jpeg", "Naczepa niskopodwoziowa"),
-                options: ["Naczepa niskopodwoziowa", "Naczepa kurtynowa", "Furgon", "Kontener chłodniczy"],
-                answer: 0,
-                points: 10
-            },
-            {
-                type: "visual",
-                category: "Środki transportu · Naczepy",
-                question: "Do przewozu jakiego ładunku służy naczepa ze zdjęcia?",
-                hint: "Rozładunek przez przechylenie skrzyni.",
-                visualHTML: photoCard("wywrotka.jpeg", "Naczepa wywrotka"),
-                options: ["Naczepa wywrotka (materiały sypkie)", "Samochody osobowe", "Lekarstwa w temperaturze -20°C", "Wyłącznie palety EUR"],
-                answer: 0,
+                category: "Środki transportu",
+                question: "Do czego służy pojazd ze zdjęcia?",
+                hint: "Zastosowanie",
+                visualHTML: photoCard("wywrotka.jpeg", "Zabudowa"),
+                options: ["Do aut osobowych", "Do materiałów sypkich", "Do mrożonek", "Do mebli"],
+                answer: 1,
                 points: 10
             },
             {
                 type: "abcd",
-                category: "Środki transportu · Listy przewozowe",
-                question: "Jaki dokument jest standardowym międzynarodowym drogowym listem przewozowym?",
-                hint: "Dotyczy przewozów transgranicznych w Europie.",
-                options: ["List przewozowy CMR", "Konosament B/L", "AWB", "CIM"],
-                answer: 0,
+                category: "Środki transportu",
+                question: "Jaki trzyliterowy skrót oznacza międzynarodowy drogowy list przewozowy?",
+                hint: "Skrót",
+                options: ["AWB", "CIM", "CMR", "POD"],
+                answer: 2,
+                points: 10
+            },
+            {
+                type: "abcd",
+                category: "Środki transportu",
+                question: "Gdzie wpisuje się uszkodzenie ładunku stwierdzone przy odbiorze?",
+                hint: "Formalności",
+                options: ["Na odwrocie dowodu", "Nigdzie", "W książce serwisowej", "W uwagach na liście przewozowym"],
+                answer: 3,
+                points: 10
+            },
+            {
+                type: "erp_fill",
+                category: "Środki transportu",
+                question: "Pojazd jedzie 2 godziny ze średnią prędkością 80 km/h. Jaki dystans pokona?",
+                hint: "Dystans",
+                fields: [{ id: "d1", label: "Kilometry (tylko liczba):", expected: "160" }],
+                points: 15
+            },
+            {
+                type: "erp_fill",
+                category: "Środki transportu",
+                question: "Pojazd jedzie 3 godziny ze średnią prędkością 80 km/h. Jaki dystans pokona?",
+                hint: "Dystans",
+                fields: [{ id: "d2", label: "Kilometry (tylko liczba):", expected: "240" }],
                 points: 15
             },
             {
                 type: "abcd",
-                category: "Środki transportu · Listy przewozowe",
-                question: "Co potwierdza podpis odbiorcy na liście przewozowym (z ewentualnymi zastrzeżeniami)?",
-                hint: "Stan i ilość wydanego ładunku.",
-                options: [
-                    "Wydanie przesyłki (oraz ewentualne szkody/braki wpisane w uwagach)",
-                    "Zapłatę podatku VAT przez przewoźnika",
-                    "Zmianę DMC pojazdu",
-                    "Ważność badania technicznego"
-                ],
-                answer: 0,
-                points: 15
-            },
-            {
-                type: "erp_fill",
-                category: "Środki transportu · Dystans (v = 80 km/h)",
-                question: "Zestaw jedzie ze średnią prędkością 80 km/h przez 3 godziny. Jaki dystans pokona?",
-                hint: "s = v × t → 80 × 3.",
-                fields: [{ id: "d_3h", label: "Dystans (km — tylko liczba):", expected: "240" }],
-                points: 20
-            },
-            {
-                type: "erp_fill",
-                category: "Środki transportu · Dystans (v = 80 km/h)",
-                question: "Średnia prędkość wynosi 80 km/h, a czas jazdy to 4,5 godziny. Ile kilometrów przejedzie pojazd?",
-                hint: "80 × 4,5.",
-                fields: [{ id: "d_45h", label: "Dystans (km — tylko liczba):", expected: "360" }],
-                points: 20
-            },
-            {
-                type: "erp_fill",
-                category: "Środki transportu · Dystans (v = 80 km/h)",
-                question: "Pojazd jedzie 45 minut ze średnią prędkością 80 km/h. Jaki dystans pokona?",
-                hint: "45 min = 0,75 h → 80 × 0,75.",
-                fields: [{ id: "d_45m", label: "Dystans (km — tylko liczba):", expected: "60" }],
-                points: 20
-            },
-            {
-                type: "erp_fill",
-                category: "Środki transportu · Dystans (v = 80 km/h)",
-                question: "Kierowca przejechał 2 godziny 15 minut ze średnią prędkością 80 km/h. Ile km pokonał?",
-                hint: "2,25 h × 80 km/h.",
-                fields: [{ id: "d_215", label: "Dystans (km — tylko liczba):", expected: "180" }],
-                points: 25
+                category: "Środki transportu",
+                question: "Średnia prędkość to 80 km/h, a czas jazdy wynosi 4 godziny. Jaki to dystans?",
+                hint: "Dystans",
+                options: ["240 km", "400 km", "320 km", "180 km"],
+                answer: 2,
+                points: 10
             },
             {
                 type: "abcd",
-                category: "Środki transportu · Planowanie trasy",
-                question: "Trasa liczy 400 km, a średnia prędkość jazdy to 80 km/h. Ile wynosi sam czas jazdy (bez przerw)?",
-                hint: "t = s / v → 400 / 80.",
+                category: "Środki transportu",
+                question: "Pojazd jedzie 1,5 godziny ze średnią prędkością 80 km/h. Jaki to dystans?",
+                hint: "Dystans",
+                options: ["80 km", "160 km", "100 km", "120 km"],
+                answer: 3,
+                points: 10
+            },
+            {
+                type: "abcd",
+                category: "Środki transportu",
+                question: "Trasa ma 400 km, a średnia prędkość wynosi 80 km/h. Ile trwa jazda?",
+                hint: "Czas",
                 options: ["5 godzin", "4 godziny", "6 godzin", "8 godzin"],
                 answer: 0,
-                points: 15
+                points: 10
             }
         ];
 
@@ -981,10 +953,10 @@
         function useHint() {
             if (hintUsed) return;
             hintUsed = true;
-            score = Math.max(0, score - 2);
+            score = Math.max(0, score - 1);
             document.getElementById("current-score").textContent = score;
             const box = document.getElementById("hint-text");
-            box.textContent = "Elf podpowiada: " + questions[currentQ].hint;
+            box.textContent = "Obszar: " + questions[currentQ].hint;
             box.classList.remove("hidden");
             document.getElementById("hint-btn").disabled = true;
         }
@@ -1019,21 +991,22 @@
                 const wrap = document.createElement("div"); wrap.className = "match-container";
                 const leftCol = document.createElement("div"); leftCol.className = "match-col";
                 const rightCol = document.createElement("div"); rightCol.className = "match-col";
-                const shuffled = [...q.pairs].sort(() => Math.random() - 0.5);
 
-                q.pairs.forEach((p, idx) => {
+                const leftItems = shuffleArray(q.pairs.map((p, idx) => ({ text: p.left, pair: idx })));
+                const rightItems = shuffleArray(q.pairs.map((p, idx) => ({ text: p.right, pair: idx })));
+
+                leftItems.forEach(item => {
                     const el = document.createElement("div");
-                    el.className = "match-item"; el.textContent = p.left; el.dataset.pair = idx;
+                    el.className = "match-item"; el.textContent = item.text; el.dataset.pair = item.pair;
                     el.onclick = () => {
                         leftCol.querySelectorAll(".match-item").forEach(x => x.classList.remove("active"));
                         el.classList.add("active"); selectedLeft = el;
                     };
                     leftCol.appendChild(el);
                 });
-                shuffled.forEach(p => {
-                    const origIdx = q.pairs.findIndex(x => x.right === p.right);
+                rightItems.forEach(item => {
                     const el = document.createElement("div");
-                    el.className = "match-item"; el.textContent = p.right; el.dataset.pair = origIdx;
+                    el.className = "match-item"; el.textContent = item.text; el.dataset.pair = item.pair;
                     el.onclick = () => {
                         if (!selectedLeft) return;
                         if (selectedLeft.dataset.pair === el.dataset.pair) {
@@ -1059,11 +1032,11 @@
                     form.innerHTML += `<label>${f.label}</label><input type="text" id="erp-${f.id}">`;
                 });
                 const btn = document.createElement("button");
-                btn.className = "btn btn-green"; btn.textContent = "Zatwierdź dokument";
+                btn.className = "btn btn-green"; btn.textContent = "Zatwierdź";
                 btn.onclick = () => {
                     const ok = q.fields.every(f => document.getElementById("erp-" + f.id).value.trim().toUpperCase() === f.expected.toUpperCase());
                     if (ok) { score += q.points; showFeedback(`Zaksięgowano! +${q.points} pkt`, "#2ecc71"); }
-                    else showFeedback("Sprawdź pola dokumentu WMS/ERP.", "#ff6b6b");
+                    else showFeedback("Sprawdź wpisane dane.", "#ff6b6b");
                 };
                 form.appendChild(btn);
                 inter.appendChild(form);
