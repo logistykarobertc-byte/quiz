@@ -44,9 +44,10 @@
             bottom: 12px;
             right: 12px;
             width: 170px;
-            opacity: 0.22;
+            opacity: 0.28;
             z-index: 0;
             pointer-events: none;
+            border-radius: 12px;
         }
 
         .santa-banner {
@@ -65,6 +66,8 @@
         .banner-left { display: flex; align-items: center; gap: 12px; }
         .banner-left img {
             height: 60px;
+            width: 92px;
+            object-fit: cover;
             border-radius: 10px;
             border: 2px solid var(--xmas-gold);
             background: #fff;
@@ -256,10 +259,13 @@
             max-width: 440px;
             border: 3px solid #cbd5e1;
         }
-        .photo-card svg {
+        .photo-card img {
             width: 100%;
-            max-height: 210px;
+            max-height: 240px;
+            object-fit: contain;
+            border-radius: 8px;
             display: block;
+            margin: 0 auto;
         }
 
         .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
@@ -406,12 +412,44 @@
     <script>
         const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyaVsBvgQC7fjvIwzoG2dNS2ETaHstnGrHvXauPIL_L0n9aNN381dDhxuISK-QE7AB1/exec";
 
-        const svgData = (svg) => "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+        // Pliki leżą bezpośrednio w folderze quiz/ (obok CHRISTMASLOGCHAIN.html)
+        const IMG_BASE = "";
+        const imgUrl = (file) => IMG_BASE + encodeURI(file);
+
+        const svgFallback = (label) =>
+            "data:image/svg+xml;utf8," +
+            encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="180"><rect width="420" height="180" rx="12" fill="#e2e8f0"/><text x="210" y="96" font-size="18" font-family="sans-serif" fill="#0f172a" text-anchor="middle">${label}</text></svg>`);
+
         const ASSETS = {
-            sleigh: svgData('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="72"><rect rx="12" width="120" height="72" fill="#d42426"/><text x="60" y="47" font-size="34" text-anchor="middle">🛷🎅</text></svg>'),
-            tree: svgData('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="240"><polygon points="90,15 25,115 155,115" fill="#165b33"/><polygon points="90,70 12,185 168,185" fill="#1e7a45"/><rect x="72" y="185" width="36" height="40" fill="#6b3e26"/><circle cx="90" cy="18" r="9" fill="#f8b229"/><circle cx="65" cy="110" r="7" fill="#d42426"/><circle cx="115" cy="135" r="7" fill="#f8b229"/></svg>'),
-            elf: svgData('<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84"><circle cx="42" cy="42" r="40" fill="#165b33" stroke="#f8b229" stroke-width="3"/><text x="42" y="55" font-size="40" text-anchor="middle">🧝</text></svg>'),
-            board: svgData('<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="750"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d4e89"/><stop offset="50%" stop-color="#2b6cb0"/><stop offset="100%" stop-color="#0f2942"/></linearGradient></defs><rect width="1000" height="750" fill="url(#g)"/><rect x="860" y="165" width="90" height="36" rx="8" fill="#165b33" stroke="#f8b229" stroke-width="3"/><text x="905" y="189" fill="#fff" font-size="16" font-weight="bold" text-anchor="middle">START</text><rect x="95" y="95" width="90" height="36" rx="8" fill="#d42426" stroke="#f8b229" stroke-width="3"/><text x="140" y="119" fill="#fff" font-size="16" font-weight="bold" text-anchor="middle">META</text></svg>')
+            sleigh: imgUrl("s. claus 2.jpeg"),
+            tree: imgUrl("s. claus 3.jpeg"),
+            elf: imgUrl("elf 1.jpeg"),
+            board: svgFallback("Plansza 40 etapow")
+        };
+
+        const photoCard = (file, alt) =>
+            `<div class="photo-card"><img src="${imgUrl(file)}" alt="${alt}" loading="lazy" onerror="this.onerror=null;this.src='${svgFallback(alt)}';"></div>`;
+
+        const PHOTO_GFX = {
+            curtain: photoCard("kurtynowa.jpeg", "Naczepa kurtynowa"),
+            lowbed: photoCard("niskopodwoziowa.jpeg", "Naczepa niskopodwoziowa"),
+            tipper: photoCard("wywrotka.jpeg", "Naczepa wywrotka"),
+            palletJack: photoCard("paleciak.jpeg", "Wózek paletowy ręczny"),
+            platform: photoCard("platformowy.webp", "Wózek platformowy"),
+            reach: photoCard("reach truck.jpeg", "Reach truck"),
+            vna: photoCard("wozek systemowy.webp", "Wózek systemowy VNA"),
+            eur: photoCard("paleta euro.jpeg", "Paleta EUR"),
+            collar: photoCard("nadstawki.jpeg", "Paleta z nadstawkami"),
+            plasticPallet: photoCard("plastikowa.webp", "Paleta plastikowa"),
+            palletBox: photoCard("skrzyniopaleta.webp", "Skrzyniopaleta"),
+            pz: photoCard("pz.webp", "Dokument PZ"),
+            wz: photoCard("wz.webp", "Dokument WZ"),
+            mm: photoCard("mm.jpeg", "Dokument MM"),
+            rw: photoCard("rw.webp", "Dokument RW"),
+            gs1: photoCard("GS1-1200x800.webp", "Etykieta GS1"),
+            collector: photoCard("kolektor.webp", "Kolektor danych"),
+            scanner: photoCard("scaner 1.webp", "Skaner kodów"),
+            logLabel: photoCard("log label.webp", "Etykieta logistyczna")
         };
 
         const teams = [
@@ -419,7 +457,6 @@
             "Biegun Północny Cargo", "Gwiazdkowi Logistycy", "Ekspres Laponia", "Mikołajowe Just-in-Time"
         ];
 
-        // 40 punktów na planszy (wąż od START do META)
         const boardCoords = [
             [90, 26], [92, 39], [90, 52], [86, 65], [80, 77], [75, 86], [72, 72], [74, 58], [77, 44], [78, 30],
             [74, 17], [65, 13], [58, 24], [60, 39], [62, 54], [60, 69], [54, 82], [44, 87], [34, 84], [28, 73],
@@ -427,51 +464,32 @@
             [17, 36], [26, 26], [37, 22], [46, 15], [38, 12], [28, 14], [20, 17], [15, 22], [13, 29], [15, 18]
         ];
 
-        const gfx = {
-            curtain: `<div class="photo-card"><svg viewBox="0 0 320 140"><rect x="30" y="30" width="250" height="72" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/><rect x="30" y="30" width="85" height="72" fill="#d42426" opacity="0.85"/><line x1="30" y1="92" x2="280" y2="92" stroke="#0f172a" stroke-width="4"/><circle cx="215" cy="112" r="14" fill="#1e293b"/><circle cx="245" cy="112" r="14" fill="#1e293b"/><circle cx="275" cy="112" r="14" fill="#1e293b"/></svg></div>`,
-            lowbed: `<div class="photo-card"><svg viewBox="0 0 320 140"><path d="M25 65 L95 65 L115 95 L285 95 L285 105 L108 105 L88 76 L25 76 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2"/><rect x="35" y="25" width="20" height="45" fill="#b91c1c" transform="rotate(-18 35 25)"/><circle cx="235" cy="112" r="11" fill="#1e293b"/><circle cx="262" cy="112" r="11" fill="#1e293b"/></svg></div>`,
-            tipper: `<div class="photo-card"><svg viewBox="0 0 320 140"><polygon points="40,78 265,30 285,84 55,95" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/><rect x="65" y="95" width="215" height="10" fill="#475569"/><circle cx="225" cy="114" r="12" fill="#1e293b"/><circle cx="255" cy="114" r="12" fill="#1e293b"/></svg></div>`,
-            palletJack: `<div class="photo-card"><svg viewBox="0 0 320 140"><rect x="45" y="86" width="175" height="12" fill="#f59e0b" stroke="#111" stroke-width="2"/><rect x="208" y="62" width="18" height="38" fill="#d97706" stroke="#111" stroke-width="2"/><line x1="217" y1="62" x2="255" y2="18" stroke="#111" stroke-width="6"/><circle cx="65" cy="108" r="9" fill="#334155"/><circle cx="217" cy="108" r="13" fill="#334155"/></svg></div>`,
-            platform: `<div class="photo-card"><svg viewBox="0 0 320 140"><rect x="45" y="76" width="195" height="14" fill="#2563eb" stroke="#111" stroke-width="2"/><line x1="232" y1="76" x2="232" y2="24" stroke="#111" stroke-width="5"/><line x1="232" y1="24" x2="262" y2="24" stroke="#111" stroke-width="5"/><circle cx="75" cy="105" r="13" fill="#334155"/><circle cx="215" cy="105" r="13" fill="#334155"/></svg></div>`,
-            reach: `<div class="photo-card"><svg viewBox="0 0 320 150"><rect x="135" y="72" width="105" height="48" rx="8" fill="#ea580c" stroke="#111" stroke-width="2"/><rect x="122" y="16" width="10" height="110" fill="#475569"/><path d="M122 100 L45 100 L45 108 L122 108" fill="#334155"/><circle cx="155" cy="126" r="14" fill="#1e293b"/><circle cx="220" cy="126" r="14" fill="#1e293b"/></svg></div>`,
-            vna: `<div class="photo-card"><svg viewBox="0 0 320 150"><rect x="115" y="14" width="14" height="122" fill="#1e293b"/><rect x="135" y="68" width="110" height="52" rx="6" fill="#f97316" stroke="#111" stroke-width="2"/><rect x="55" y="55" width="60" height="12" fill="#475569"/><circle cx="155" cy="128" r="13" fill="#0f172a"/><circle cx="225" cy="128" r="13" fill="#0f172a"/></svg></div>`,
-            eur: `<div class="photo-card"><svg viewBox="0 0 320 130"><rect x="35" y="34" width="250" height="14" fill="#d9b38c" stroke="#5c4033" stroke-width="2"/><rect x="35" y="48" width="32" height="32" fill="#b88655" stroke="#5c4033" stroke-width="2"/><rect x="144" y="48" width="32" height="32" fill="#b88655" stroke="#5c4033" stroke-width="2"/><rect x="253" y="48" width="32" height="32" fill="#b88655" stroke="#5c4033" stroke-width="2"/><rect x="35" y="80" width="250" height="12" fill="#d9b38c" stroke="#5c4033" stroke-width="2"/></svg></div>`,
-            collar: `<div class="photo-card"><svg viewBox="0 0 320 145"><rect x="45" y="92" width="230" height="14" fill="#d9b38c" stroke="#5c4033" stroke-width="2"/><rect x="45" y="42" width="230" height="50" fill="#e6ccb2" stroke="#5c4033" stroke-width="2"/><rect x="42" y="42" width="12" height="50" fill="#64748b"/><rect x="266" y="42" width="12" height="50" fill="#64748b"/></svg></div>`,
-            plasticPallet: `<div class="photo-card"><svg viewBox="0 0 320 130"><rect x="40" y="38" width="240" height="22" rx="4" fill="#2563eb" stroke="#0f172a" stroke-width="2"/><rect x="40" y="60" width="36" height="36" fill="#1d4ed8"/><rect x="142" y="60" width="36" height="36" fill="#1d4ed8"/><rect x="244" y="60" width="36" height="36" fill="#1d4ed8"/></svg></div>`,
-            palletBox: `<div class="photo-card"><svg viewBox="0 0 320 145"><rect x="55" y="22" width="210" height="82" rx="6" fill="#94a3b8" stroke="#0f172a" stroke-width="3"/><rect x="55" y="104" width="210" height="16" fill="#475569"/></svg></div>`,
-            doc: (code, color) => `<div class="photo-card"><svg viewBox="0 0 320 140"><rect x="20" y="14" width="280" height="112" rx="6" fill="#fff" stroke="${color}" stroke-width="3"/><rect x="195" y="18" width="96" height="40" fill="${color}"/><text x="243" y="46" fill="#fff" font-size="24" font-weight="bold" text-anchor="middle">${code}</text><line x1="34" y1="74" x2="286" y2="74" stroke="#94a3b8" stroke-width="2"/><line x1="34" y1="94" x2="286" y2="94" stroke="#cbd5e1" stroke-width="2"/></svg></div>`
-        };
-
         const questions = [
-            // 1–15: Sprzęt, jednostki, dokumenty
-            { type:"visual", category:"Transport drogowy", question:"Rozpoznaj typ naczepy na schemacie:", hint:"Przesuwane boczne plandeki (firanka) i sztywny dach.", visualHTML:gfx.curtain, options:["Naczepa kurtynowa","Naczepa chłodnia","Naczepa cysterna","Naczepa niskopodwoziowa"], answer:0, points:10 },
-            { type:"visual", category:"Transport drogowy", question:"Do jakiego typu należy naczepa z najazdami?", hint:"Obniżony pokład do ładunków ponadgabarytowych.", visualHTML:gfx.lowbed, options:["Naczepa platformowa","Naczepa niskopodwoziowa","Naczepa wywrotka","Naczepa kontenerowa"], answer:1, points:10 },
-            { type:"visual", category:"Transport drogowy", question:"Jaką naczepę przedstawia schemat?", hint:"Przystosowana do kiprowania materiałów sypkich.", visualHTML:gfx.tipper, options:["Naczepa wywrotka","Naczepa kłonicowa","Naczepa izoterma","Naczepa kurtynowa"], answer:0, points:10 },
-            { type:"visual", category:"Transport wewnętrzny", question:"Zidentyfikuj urządzenie magazynowe:", hint:"Ręczny wózek unoszący z pompą hydrauliczną.", visualHTML:gfx.palletJack, options:["Wózek paletowy ręczny (paleciak)","Reach truck","Wózek platformowy","Wózek VNA"], answer:0, points:10 },
-            { type:"visual", category:"Transport wewnętrzny", question:"Co przedstawia schemat?", hint:"Płaska powierzchnia do drobnicy i kartonów.", visualHTML:gfx.platform, options:["Wózek VNA","Wózek platformowy","Paleciak","Wózek czołowy"], answer:1, points:10 },
-            { type:"visual", category:"Transport wewnętrzny", question:"Jaki to typ wózka wysokiego składowania?", hint:"Wysuwny maszt/karetka i podpory boczne.", visualHTML:gfx.reach, options:["Wózek platformowy","Wózek paletowy","Reach truck","Wózek jezdniowy podnośnikowy"], answer:2, points:10 },
-            { type:"visual", category:"Transport wewnętrzny", question:"Jak nazywa się wózek do bardzo wąskich korytarzy?", hint:"VNA = Very Narrow Aisle.", visualHTML:gfx.vna, options:["Paleciak","Reach truck","Wózek platformowy","Wózek systemowy VNA"], answer:3, points:10 },
-            { type:"visual", category:"Jednostki ładunkowe", question:"Rozpoznaj jednostkę ładunkową:", hint:"Standardowa paleta wymienna 1,2 × 0,8 × 0,144 m.", visualHTML:gfx.eur, options:["Paleta EUR","Paleta z nadstawkami","Skrzyniopaleta","Paleta ażurowa"], answer:0, points:10 },
-            { type:"visual", category:"Jednostki ładunkowe", question:"Co znajduje się na schemacie?", hint:"Paleta ze składanymi ramami na zawiasach.", visualHTML:gfx.collar, options:["Paleta EUR","Paleta z nadstawkami","Paleta ażurowa","Skrzyniopaleta"], answer:1, points:10 },
-            { type:"visual", category:"Jednostki ładunkowe", question:"Jaki to rodzaj palety?", hint:"Tworzywo sztuczne z otworami w górnym pokładzie.", visualHTML:gfx.plasticPallet, options:["Paleta plastikowa (ażurowa)","Paleta EUR","Skrzyniopaleta","Nadstawka"], answer:0, points:10 },
-            { type:"visual", category:"Jednostki ładunkowe", question:"Zidentyfikuj pojemnik na schemacie:", hint:"Sztywny pojemnik z tworzywa z podstawą paletową.", visualHTML:gfx.palletBox, options:["Paleta EUR","Paleta ażurowa","Skrzyniopaleta plastikowa","Nadstawka"], answer:2, points:10 },
-            { type:"visual", category:"Dokumenty WMS", question:"Jaki dokument przedstawia druk?", hint:"Przyjęcie materiałów od dostawcy zewnętrznego.", visualHTML:gfx.doc("PZ","#165b33"), options:["PZ","WZ","MM","RW"], answer:0, points:10 },
-            { type:"visual", category:"Dokumenty WMS", question:"Rozpoznaj dokument magazynowy:", hint:"Wydanie towaru na zewnątrz dla odbiorcy.", visualHTML:gfx.doc("WZ","#2563eb"), options:["PZ","WZ","MM","RW"], answer:1, points:10 },
-            { type:"visual", category:"Dokumenty WMS", question:"Jaki skrót odpowiada temu formularzowi?", hint:"Przesunięcie zapasów między magazynami.", visualHTML:gfx.doc("MM","#d97706"), options:["PZ","WZ","MM","RW"], answer:2, points:10 },
-            { type:"visual", category:"Dokumenty WMS", question:"Zidentyfikuj druk magazynowy:", hint:"Wewnętrzne pobranie materiałów, np. na produkcję.", visualHTML:gfx.doc("RW","#0d9488"), options:["PZ","WZ","MM","RW"], answer:3, points:10 },
-
-            // 16–24: ABCD podstawowe/średnie
+            { type:"visual", category:"Transport drogowy", question:"Rozpoznaj typ naczepy na zdjęciu:", hint:"Przesuwane boczne plandeki (firanka) i sztywny dach.", visualHTML:PHOTO_GFX.curtain, options:["Naczepa kurtynowa","Naczepa chłodnia","Naczepa cysterna","Naczepa niskopodwoziowa"], answer:0, points:10 },
+            { type:"visual", category:"Transport drogowy", question:"Do jakiego typu należy naczepa z najazdami?", hint:"Obniżony pokład do ładunków ponadgabarytowych.", visualHTML:PHOTO_GFX.lowbed, options:["Naczepa platformowa","Naczepa niskopodwoziowa","Naczepa wywrotka","Naczepa kontenerowa"], answer:1, points:10 },
+            { type:"visual", category:"Transport drogowy", question:"Jaką naczepę przedstawia zdjęcie?", hint:"Przystosowana do kiprowania materiałów sypkich.", visualHTML:PHOTO_GFX.tipper, options:["Naczepa wywrotka","Naczepa kłonicowa","Naczepa izoterma","Naczepa kurtynowa"], answer:0, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Zidentyfikuj urządzenie magazynowe:", hint:"Ręczny wózek unoszący z pompą hydrauliczną.", visualHTML:PHOTO_GFX.palletJack, options:["Wózek paletowy ręczny (paleciak)","Reach truck","Wózek platformowy","Wózek VNA"], answer:0, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Co przedstawia zdjęcie?", hint:"Płaska powierzchnia do drobnicy i kartonów.", visualHTML:PHOTO_GFX.platform, options:["Wózek VNA","Wózek platformowy","Paleciak","Wózek czołowy"], answer:1, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Jaki to typ wózka wysokiego składowania?", hint:"Wysuwny maszt/karetka i podpory boczne.", visualHTML:PHOTO_GFX.reach, options:["Wózek platformowy","Wózek paletowy","Reach truck","Wózek jezdniowy podnośnikowy"], answer:2, points:10 },
+            { type:"visual", category:"Transport wewnętrzny", question:"Jak nazywa się wózek do bardzo wąskich korytarzy?", hint:"VNA = Very Narrow Aisle.", visualHTML:PHOTO_GFX.vna, options:["Paleciak","Reach truck","Wózek platformowy","Wózek systemowy VNA"], answer:3, points:10 },
+            { type:"visual", category:"Jednostki ładunkowe", question:"Rozpoznaj jednostkę ładunkową:", hint:"Standardowa paleta wymienna 1,2 × 0,8 × 0,144 m.", visualHTML:PHOTO_GFX.eur, options:["Paleta EUR","Paleta z nadstawkami","Skrzyniopaleta","Paleta ażurowa"], answer:0, points:10 },
+            { type:"visual", category:"Jednostki ładunkowe", question:"Co znajduje się na zdjęciu?", hint:"Paleta ze składanymi ramami na zawiasach.", visualHTML:PHOTO_GFX.collar, options:["Paleta EUR","Paleta z nadstawkami","Paleta ażurowa","Skrzyniopaleta"], answer:1, points:10 },
+            { type:"visual", category:"Jednostki ładunkowe", question:"Jaki to rodzaj palety?", hint:"Tworzywo sztuczne z otworami w górnym pokładzie.", visualHTML:PHOTO_GFX.plasticPallet, options:["Paleta plastikowa (ażurowa)","Paleta EUR","Skrzyniopaleta","Nadstawka"], answer:0, points:10 },
+            { type:"visual", category:"Jednostki ładunkowe", question:"Zidentyfikuj pojemnik na zdjęciu:", hint:"Sztywny pojemnik z tworzywa z podstawą paletową.", visualHTML:PHOTO_GFX.palletBox, options:["Paleta EUR","Paleta ażurowa","Skrzyniopaleta plastikowa","Nadstawka"], answer:2, points:10 },
+            { type:"visual", category:"Dokumenty WMS", question:"Jaki dokument przedstawia druk?", hint:"Przyjęcie materiałów od dostawcy zewnętrznego.", visualHTML:PHOTO_GFX.pz, options:["PZ","WZ","MM","RW"], answer:0, points:10 },
+            { type:"visual", category:"Dokumenty WMS", question:"Rozpoznaj dokument magazynowy:", hint:"Wydanie towaru na zewnątrz dla odbiorcy.", visualHTML:PHOTO_GFX.wz, options:["PZ","WZ","MM","RW"], answer:1, points:10 },
+            { type:"visual", category:"Dokumenty WMS", question:"Jaki skrót odpowiada temu formularzowi?", hint:"Przesunięcie zapasów między magazynami.", visualHTML:PHOTO_GFX.mm, options:["PZ","WZ","MM","RW"], answer:2, points:10 },
+            { type:"visual", category:"Dokumenty WMS", question:"Zidentyfikuj druk magazynowy:", hint:"Wewnętrzne pobranie materiałów, np. na produkcję.", visualHTML:PHOTO_GFX.rw, options:["PZ","WZ","MM","RW"], answer:3, points:10 },
+            { type:"visual", category:"Auto-ID i etykiety", question:"Jakie urządzenie widnieje na zdjęciu?", hint:"Terminal mobilny do pracy w WMS.", visualHTML:PHOTO_GFX.collector, options:["Kolektor danych","Drukarka termiczna","Waga paletowa","Czytnik RFID bramkowy"], answer:0, points:10 },
+            { type:"visual", category:"Auto-ID i etykiety", question:"Rozpoznaj sprzęt do odczytu kodów:", hint:"Ręczny skaner kodów kreskowych/2D.", visualHTML:PHOTO_GFX.scanner, options:["Skaner kodów","Paleciak","Wózek VNA","Etykieta GS1"], answer:0, points:10 },
+            { type:"visual", category:"Auto-ID i etykiety", question:"Do czego służy etykieta widoczna na zdjęciu?", hint:"Standaryzacja jednostek logistycznych i towarów.", visualHTML:PHOTO_GFX.gs1, options:["Identyfikacja GS1","Zgłoszenie celne","Faktura korygująca","Lista płac"], answer:0, points:10 },
+            { type:"visual", category:"Znaki i etykiety", question:"Co oznacza etykieta na paczce?", hint:"Oznaczenie manipulacyjne / wysyłkowe.", visualHTML:PHOTO_GFX.logLabel, options:["Etykieta logistyczna","Karta gwarancyjna","Polisa OC","Specyfikacja techniczna"], answer:0, points:10 },
             { type:"abcd", category:"Analiza ABC/XYZ", question:"Pozycje o dużej wartości (~80%) i stałym popycie to grupa:", hint:"A = wartość, X = stabilność.", options:["AX","CZ","BY","AZ"], answer:0, points:10 },
             { type:"abcd", category:"Analiza ABC/XYZ", question:"Tanie śrubki o nieregularnym zużyciu należą do grupy:", hint:"C = mała wartość, Z = nieregularny popyt.", options:["AX","BY","CZ","AY"], answer:2, points:10 },
             { type:"abcd", category:"Logistyka produkcji", question:"Wytwarzanie jednej unikatowej choinki na zamówienie to:", hint:"Brak serii powtarzalnej.", options:["Produkcja jednostkowa","Produkcja masowa","Produkcja ciągła","Produkcja potokowa"], answer:0, points:10 },
             { type:"abcd", category:"Logistyka produkcji", question:"Ogromne serie identycznych bombek na linii automatycznej to:", hint:"Wysoka standaryzacja i wolumen.", options:["Produkcja jednostkowa","Produkcja małoseryjna","Produkcja masowa","Produkcja warsztatowa"], answer:2, points:10 },
             { type:"abcd", category:"Logistyka informacji", question:"System zarządzający zasobami całego przedsiębiorstwa to:", hint:"Enterprise Resource Planning.", options:["WMS","ERP","TMS","RFID"], answer:1, points:10 },
             { type:"abcd", category:"Kody i identyfikacja", question:"Standardowa liczba cyfr w kodzie EAN-13 wynosi:", hint:"Liczba jest w samej nazwie.", options:["8","12","13","14"], answer:2, points:10 },
-            { type:"abcd", category:"Znaki towarowe i manipulacyjne", question:"Znak kieliszka oznacza w logistyce:", hint:"Uwaga na wstrząsy.", options:["Chronić przed mrozem","Ostrożnie, kruche","Nie piętrować","Góra"], answer:1, points:10 },
-            { type:"abcd", category:"Infrastruktura magazynowa", question:"Miejsce styku naczepy z bramą i rampą magazynową to:", hint:"Dok przeładunkowy.", options:["Front przeładunkowy","Antresola","Pętla indukcyjna","Bufor"], answer:0, points:10 },
-            { type:"abcd", category:"Dokumenty handlowe", question:"Skrót FS w systemie ERP oznacza:", hint:"Dokument księgowo-handlowy po sprzedaży.", options:["Faktura Sprzedaży","Formularz Składowania","Fiskalny Zwrot","Faza Seryjna"], answer:0, points:10 },
-
-            // 25–27: Łączenie w pary
             { type:"match", category:"Dokumenty WMS — dopasowanie", question:"Połącz skróty z ich znaczeniem:", hint:"Z = zewnętrzne, W = wewnętrzne, M = międzymagazynowe.", pairs:[
                 {left:"PZ", right:"Przyjęcie zewnętrzne"},
                 {left:"WZ", right:"Wydanie zewnętrzne"},
@@ -484,14 +502,6 @@
                 {left:"Naczepa kurtynowa", right:"Załadunek boczny"},
                 {left:"Naczepa niskopodwoziowa", right:"Ładunki ponadgabarytowe"}
             ], points:20 },
-            { type:"match", category:"Systemy i kody", question:"Połącz skróty z obszarem:", hint:"WMS = magazyn, ERP = firma, QR = 2D.", pairs:[
-                {left:"WMS", right:"Zarządzanie magazynem"},
-                {left:"ERP", right:"Zasoby przedsiębiorstwa"},
-                {left:"Kod QR", right:"Kod dwuwymiarowy 2D"},
-                {left:"EAN-13", right:"Kod kreskowy towaru"}
-            ], points:20 },
-
-            // 28–30: Uzupełnianie WMS/ERP
             { type:"erp_fill", category:"WMS/ERP — przyjęcie produkcji", question:"Fabryka Elfów przekazała 500 szt. pociągów (SKU: ZAB-05) do magazynu wyrobów gotowych.", hint:"Przyjęcie Wewnętrzne = PW.", fields:[
                 {id:"d1", label:"Dokument (PW/PZ/WZ):", expected:"PW"},
                 {id:"q1", label:"Ilość:", expected:"500"},
@@ -507,8 +517,6 @@
                 {id:"q3", label:"Ilość:", expected:"300"},
                 {id:"s3", label:"SKU:", expected:"SAN-03"}
             ], points:25 },
-
-            // 31–40: 10 zadań „różnego kalibru” z logistyki (KPI, EOQ, ROP, Incoterms, FIFO/FEFO, cross-docking, OEE, CMR, ładowność, zwroty)
             { type:"abcd", category:"Kaliber PRO · Zapasy (ROP)", question:"Popyt dzienny wynosi 40 szt., a czas realizacji zamówienia (lead time) to 5 dni (bez zapasu bezpieczeństwa). Punkt zamówienia (ROP) wynosi:", hint:"ROP = d × LT.", options:["200 szt.","45 szt.","160 szt.","8 szt."], answer:0, points:20 },
             { type:"abcd", category:"Kaliber PRO · Ekonomia zapasów (EOQ)", question:"Model Wilsona (EOQ) minimalizuje sumę jakich kosztów?", hint:"Koszty zamawiania i koszty utrzymania zapasu.", options:["Kosztów zamówienia i utrzymania zapasów","Kosztów celnych i ubezpieczenia","Kosztów reklamy i dystrybucji","Kosztów amortyzacji i wynagrodzeń"], answer:0, points:20 },
             { type:"abcd", category:"Kaliber PRO · Handel zagraniczny (Incoterms)", question:"W regule DDP (Delivered Duty Paid) kto ponosi największy zakres obowiązków i kosztów?", hint:"Sprzedający dostarcza towar oclony do miejsca wskazanego przez kupującego.", options:["Sprzedający","Kupujący","Przewoźnik kolejowy","Agent celny wyłącznie"], answer:0, points:20 },
@@ -533,10 +541,15 @@
         let rankingPollId = null, liveRankingCache = [];
 
         function applyAssets() {
-            document.getElementById("img-sleigh").src = ASSETS.sleigh;
-            document.getElementById("img-tree").src = ASSETS.tree;
-            document.getElementById("img-elf").src = ASSETS.elf;
-            document.getElementById("img-board").src = ASSETS.board;
+            const bind = (id, src, fallbackLabel) => {
+                const el = document.getElementById(id);
+                el.onerror = () => { el.onerror = null; el.src = svgFallback(fallbackLabel); };
+                el.src = src;
+            };
+            bind("img-sleigh", ASSETS.sleigh, "Sanie");
+            bind("img-tree", ASSETS.tree, "Choinka");
+            bind("img-elf", ASSETS.elf, "Elf");
+            bind("img-board", ASSETS.board, "Plansza");
         }
 
         function createSnow() {
