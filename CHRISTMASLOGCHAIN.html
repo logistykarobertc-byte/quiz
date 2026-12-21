@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Świąteczny Łańcuch Logistyczny — Plansza 30 Zadań</title>
+    <title>Świąteczny Łańcuch Logistyczny — Plansza 40 Zadań</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600;700&display=swap');
 
@@ -136,10 +136,10 @@
         .board-node {
             position: absolute;
             transform: translate(-50%, -50%);
-            width: 25px;
-            height: 25px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -325,16 +325,16 @@
             <img id="img-sleigh" alt="Sanie Mikołaja">
             <div class="banner-title">Świąteczny Łańcuch Logistyczny</div>
         </div>
-        <div class="progress-pill" id="progress-pill">Pole: START (0 / 30)</div>
+        <div class="progress-pill" id="progress-pill">Pole: START (0 / 40)</div>
     </div>
 
     <div class="app-shell">
         <div class="panel">
-            <h2>Plansza Logistyczna (30 etapów)</h2>
+            <h2>Plansza Logistyczna (40 etapów)</h2>
             <div class="board-wrap" id="board-wrap">
                 <img id="img-board" alt="Plansza" class="board-bg-img">
                 <svg class="board-svg" viewBox="0 0 1000 750" preserveAspectRatio="none">
-                    <polyline id="board-path" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 14"/>
+                    <polyline id="board-path" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 14"/>
                 </svg>
                 <div class="team-marker" id="team-marker" style="left: 90%; top: 26%;">START</div>
             </div>
@@ -344,7 +344,7 @@
         <div class="panel">
             <div id="screen-start">
                 <h2>Wybór drużyny (8 grup × 4 osoby)</h2>
-                <p>Rozwiążcie <b>30 zadań</b> z łańcucha dostaw, WMS/ERP, analizy ABC/XYZ, produkcji i sprzętu. Po każdym etapie kartka z nazwą drużyny przesunie się po planszy.</p>
+                <p>Rozwiążcie <b>40 zadań</b> z łańcucha dostaw (w tym 10 zaawansowanych z KPI, EOQ, Incoterms, ROP i OEE). Po każdym etapie kartka z nazwą drużyny przesunie się po planszy.</p>
                 <div class="teams-grid" id="teams-container"></div>
                 <div>
                     <button class="btn btn-green" onclick="startQuiz()">Start gry 🚀</button>
@@ -406,7 +406,6 @@
     <script>
         const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyaVsBvgQC7fjvIwzoG2dNS2ETaHstnGrHvXauPIL_L0n9aNN381dDhxuISK-QE7AB1/exec";
 
-        // Wbudowane grafiki SVG (Data URI) — opcjonalnie możesz podmienić na własne URL-e z repozytorium
         const svgData = (svg) => "data:image/svg+xml;utf8," + encodeURIComponent(svg);
         const ASSETS = {
             sleigh: svgData('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="72"><rect rx="12" width="120" height="72" fill="#d42426"/><text x="60" y="47" font-size="34" text-anchor="middle">🛷🎅</text></svg>'),
@@ -420,13 +419,12 @@
             "Biegun Północny Cargo", "Gwiazdkowi Logistycy", "Ekspres Laponia", "Mikołajowe Just-in-Time"
         ];
 
+        // 40 punktów na planszy (wąż od START do META)
         const boardCoords = [
-            [90, 26], [92, 41], [90, 56], [85, 70], [78, 83],
-            [74, 68], [76, 52], [79, 36], [76, 20], [67, 13],
-            [59, 24], [61, 41], [63, 58], [58, 75], [48, 86],
-            [37, 86], [28, 76], [33, 61], [44, 56], [42, 40],
-            [32, 33], [22, 45], [24, 62], [18, 78], [13, 62],
-            [16, 44], [24, 29], [36, 22], [44, 14], [15, 18]
+            [90, 26], [92, 39], [90, 52], [86, 65], [80, 77], [75, 86], [72, 72], [74, 58], [77, 44], [78, 30],
+            [74, 17], [65, 13], [58, 24], [60, 39], [62, 54], [60, 69], [54, 82], [44, 87], [34, 84], [28, 73],
+            [32, 60], [42, 54], [44, 41], [36, 31], [25, 37], [20, 50], [23, 64], [18, 77], [12, 65], [13, 50],
+            [17, 36], [26, 26], [37, 22], [46, 15], [38, 12], [28, 14], [20, 17], [15, 22], [13, 29], [15, 18]
         ];
 
         const gfx = {
@@ -445,6 +443,7 @@
         };
 
         const questions = [
+            // 1–15: Sprzęt, jednostki, dokumenty
             { type:"visual", category:"Transport drogowy", question:"Rozpoznaj typ naczepy na schemacie:", hint:"Przesuwane boczne plandeki (firanka) i sztywny dach.", visualHTML:gfx.curtain, options:["Naczepa kurtynowa","Naczepa chłodnia","Naczepa cysterna","Naczepa niskopodwoziowa"], answer:0, points:10 },
             { type:"visual", category:"Transport drogowy", question:"Do jakiego typu należy naczepa z najazdami?", hint:"Obniżony pokład do ładunków ponadgabarytowych.", visualHTML:gfx.lowbed, options:["Naczepa platformowa","Naczepa niskopodwoziowa","Naczepa wywrotka","Naczepa kontenerowa"], answer:1, points:10 },
             { type:"visual", category:"Transport drogowy", question:"Jaką naczepę przedstawia schemat?", hint:"Przystosowana do kiprowania materiałów sypkich.", visualHTML:gfx.tipper, options:["Naczepa wywrotka","Naczepa kłonicowa","Naczepa izoterma","Naczepa kurtynowa"], answer:0, points:10 },
@@ -460,6 +459,8 @@
             { type:"visual", category:"Dokumenty WMS", question:"Rozpoznaj dokument magazynowy:", hint:"Wydanie towaru na zewnątrz dla odbiorcy.", visualHTML:gfx.doc("WZ","#2563eb"), options:["PZ","WZ","MM","RW"], answer:1, points:10 },
             { type:"visual", category:"Dokumenty WMS", question:"Jaki skrót odpowiada temu formularzowi?", hint:"Przesunięcie zapasów między magazynami.", visualHTML:gfx.doc("MM","#d97706"), options:["PZ","WZ","MM","RW"], answer:2, points:10 },
             { type:"visual", category:"Dokumenty WMS", question:"Zidentyfikuj druk magazynowy:", hint:"Wewnętrzne pobranie materiałów, np. na produkcję.", visualHTML:gfx.doc("RW","#0d9488"), options:["PZ","WZ","MM","RW"], answer:3, points:10 },
+
+            // 16–24: ABCD podstawowe/średnie
             { type:"abcd", category:"Analiza ABC/XYZ", question:"Pozycje o dużej wartości (~80%) i stałym popycie to grupa:", hint:"A = wartość, X = stabilność.", options:["AX","CZ","BY","AZ"], answer:0, points:10 },
             { type:"abcd", category:"Analiza ABC/XYZ", question:"Tanie śrubki o nieregularnym zużyciu należą do grupy:", hint:"C = mała wartość, Z = nieregularny popyt.", options:["AX","BY","CZ","AY"], answer:2, points:10 },
             { type:"abcd", category:"Logistyka produkcji", question:"Wytwarzanie jednej unikatowej choinki na zamówienie to:", hint:"Brak serii powtarzalnej.", options:["Produkcja jednostkowa","Produkcja masowa","Produkcja ciągła","Produkcja potokowa"], answer:0, points:10 },
@@ -469,6 +470,8 @@
             { type:"abcd", category:"Znaki towarowe i manipulacyjne", question:"Znak kieliszka oznacza w logistyce:", hint:"Uwaga na wstrząsy.", options:["Chronić przed mrozem","Ostrożnie, kruche","Nie piętrować","Góra"], answer:1, points:10 },
             { type:"abcd", category:"Infrastruktura magazynowa", question:"Miejsce styku naczepy z bramą i rampą magazynową to:", hint:"Dok przeładunkowy.", options:["Front przeładunkowy","Antresola","Pętla indukcyjna","Bufor"], answer:0, points:10 },
             { type:"abcd", category:"Dokumenty handlowe", question:"Skrót FS w systemie ERP oznacza:", hint:"Dokument księgowo-handlowy po sprzedaży.", options:["Faktura Sprzedaży","Formularz Składowania","Fiskalny Zwrot","Faza Seryjna"], answer:0, points:10 },
+
+            // 25–27: Łączenie w pary
             { type:"match", category:"Dokumenty WMS — dopasowanie", question:"Połącz skróty z ich znaczeniem:", hint:"Z = zewnętrzne, W = wewnętrzne, M = międzymagazynowe.", pairs:[
                 {left:"PZ", right:"Przyjęcie zewnętrzne"},
                 {left:"WZ", right:"Wydanie zewnętrzne"},
@@ -487,6 +490,8 @@
                 {left:"Kod QR", right:"Kod dwuwymiarowy 2D"},
                 {left:"EAN-13", right:"Kod kreskowy towaru"}
             ], points:20 },
+
+            // 28–30: Uzupełnianie WMS/ERP
             { type:"erp_fill", category:"WMS/ERP — przyjęcie produkcji", question:"Fabryka Elfów przekazała 500 szt. pociągów (SKU: ZAB-05) do magazynu wyrobów gotowych.", hint:"Przyjęcie Wewnętrzne = PW.", fields:[
                 {id:"d1", label:"Dokument (PW/PZ/WZ):", expected:"PW"},
                 {id:"q1", label:"Ilość:", expected:"500"},
@@ -501,6 +506,25 @@
                 {id:"d3", label:"Dokument (PW/PZ/WZ):", expected:"WZ"},
                 {id:"q3", label:"Ilość:", expected:"300"},
                 {id:"s3", label:"SKU:", expected:"SAN-03"}
+            ], points:25 },
+
+            // 31–40: 10 zadań „różnego kalibru” z logistyki (KPI, EOQ, ROP, Incoterms, FIFO/FEFO, cross-docking, OEE, CMR, ładowność, zwroty)
+            { type:"abcd", category:"Kaliber PRO · Zapasy (ROP)", question:"Popyt dzienny wynosi 40 szt., a czas realizacji zamówienia (lead time) to 5 dni (bez zapasu bezpieczeństwa). Punkt zamówienia (ROP) wynosi:", hint:"ROP = d × LT.", options:["200 szt.","45 szt.","160 szt.","8 szt."], answer:0, points:20 },
+            { type:"abcd", category:"Kaliber PRO · Ekonomia zapasów (EOQ)", question:"Model Wilsona (EOQ) minimalizuje sumę jakich kosztów?", hint:"Koszty zamawiania i koszty utrzymania zapasu.", options:["Kosztów zamówienia i utrzymania zapasów","Kosztów celnych i ubezpieczenia","Kosztów reklamy i dystrybucji","Kosztów amortyzacji i wynagrodzeń"], answer:0, points:20 },
+            { type:"abcd", category:"Kaliber PRO · Handel zagraniczny (Incoterms)", question:"W regule DDP (Delivered Duty Paid) kto ponosi największy zakres obowiązków i kosztów?", hint:"Sprzedający dostarcza towar oclony do miejsca wskazanego przez kupującego.", options:["Sprzedający","Kupujący","Przewoźnik kolejowy","Agent celny wyłącznie"], answer:0, points:20 },
+            { type:"abcd", category:"Kaliber PRO · Rotacja zapasów", question:"Dla pierników i świeżych stroików świątecznych z datą przydatności najlepszą metodą wydawania jest:", hint:"Najpierw schodzi to, co najszybciej traci ważność.", options:["FEFO","LIFO","HIFO","KANBAN"], answer:0, points:15 },
+            { type:"abcd", category:"Kaliber PRO · Operacje magazynowe", question:"Czym charakteryzuje się cross-docking?", hint:"Minimalizacja składowania w regałach.", options:["Bezpośrednim przeładunkiem z dostawy na wysyłkę bez długiego składowania","Codzienną inwentaryzacją losową","Pakowaniem próżniowym","Składowaniem wyłącznie w chłodniach"], answer:0, points:15 },
+            { type:"abcd", category:"Kaliber PRO · Produkcja (OEE)", question:"Wskaźnik OEE (Overall Equipment Effectiveness) jest iloczynem trzech składowych. Który zestaw jest poprawny?", hint:"Dostępność × Wydajność × Jakość.", options:["Dostępność × Wydajność × Jakość","Rotacja × Marża × Zapas","Czas × Koszt × Wolumen","Plan × Wykonanie × Odchylenie"], answer:0, points:20 },
+            { type:"abcd", category:"Kaliber PRO · Transport (CMR)", question:"Konwencja CMR dotyczy przede wszystkim:", hint:"Międzynarodowy przewóz drogowy.", options:["Międzynarodowego drogowego przewozu towarów","Frachtu lotniczego","Rezerwacji kontenerów morskich","Ubezpieczenia mienia w magazynie"], answer:0, points:15 },
+            { type:"erp_fill", category:"Kaliber PRO · KPI (OTIF)", question:"Z 200 zamówień świątecznych 190 dostarczono na czas i w pełnym komplecie. Jaki jest wskaźnik OTIF w %?", hint:"(190 / 200) × 100.", fields:[
+                {id:"otif", label:"OTIF (% — tylko liczba):", expected:"95"}
+            ], points:25 },
+            { type:"abcd", category:"Kaliber PRO · Wykorzystanie ładowności", question:"Naczepa ma ładowność 24 t, a załadowano na nią 18 t prezentów. Współczynnik wykorzystania ładowności wynosi:", hint:"18 / 24 = 0,75.", options:["0,75 (75%)","0,60 (60%)","0,80 (80%)","1,33 (133%)"], answer:0, points:15 },
+            { type:"match", category:"Kaliber PRO · Logistyka zwrotów i KPI", question:"Połącz pojęcia z ich istotą:", hint:"Dopasuj skrót/termin do definicji.", pairs:[
+                {left:"Reverse logistics", right:"Przepływ zwrotów, reklamacji i opakowań"},
+                {left:"Lead time", right:"Czas od złożenia zamówienia do dostawy"},
+                {left:"Safety stock", right:"Bufor na wahania popytu i opóźnienia"},
+                {left:"Milk-run", right:"Zbiorcza trasa odbioru/dostaw po wielu punktach"}
             ], points:25 }
         ];
 
@@ -548,8 +572,8 @@
         function renderLegend(rowsOverride = null) {
             const legend = document.getElementById("board-legend");
             const rows = rowsOverride || liveRankingCache ||
-                JSON.parse(localStorage.getItem("xmas_logistics_ranking_v3_gs_cache")) ||
-                JSON.parse(localStorage.getItem("xmas_logistics_ranking_v3")) || [];
+                JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4_gs_cache")) ||
+                JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4")) || [];
 
             legend.innerHTML = teams.map(t => {
                 const best = rows.filter(r => r.team === t).sort((a, b) => b.score - a.score)[0];
@@ -626,7 +650,7 @@
             document.getElementById("hint-btn").disabled = false;
 
             const q = questions[currentQ];
-            document.getElementById("q-category").textContent = `Etap ${currentQ + 1}/30 · ${q.category}`;
+            document.getElementById("q-category").textContent = `Etap ${currentQ + 1}/${questions.length} · ${q.category}`;
             document.getElementById("q-content").innerHTML = `<p>${q.question}</p>` + (q.visualHTML || "");
 
             const inter = document.getElementById("q-interaction");
@@ -767,14 +791,14 @@
             try {
                 const rows = await fetchRankingFromSheetsJSONP();
                 liveRankingCache = rows;
-                localStorage.setItem("xmas_logistics_ranking_v3_gs_cache", JSON.stringify(rows));
+                localStorage.setItem("xmas_logistics_ranking_v4_gs_cache", JSON.stringify(rows));
                 renderRankingRows(rows);
                 renderLegend(rows);
                 if (statusEl) statusEl.textContent = `✅ Na żywo z Google Sheets (${new Date().toLocaleTimeString("pl-PL")})`;
             } catch {
                 const fallback = liveRankingCache.length ? liveRankingCache :
-                    (JSON.parse(localStorage.getItem("xmas_logistics_ranking_v3_gs_cache")) ||
-                     JSON.parse(localStorage.getItem("xmas_logistics_ranking_v3")) || []);
+                    (JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4_gs_cache")) ||
+                     JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4")) || []);
                 renderRankingRows(fallback);
                 renderLegend(fallback);
                 if (statusEl) statusEl.textContent = "⚠️ Brak połączenia z GS — kopia lokalna";
@@ -782,9 +806,9 @@
         }
 
         function saveScore(team, pts, time) {
-            const rows = JSON.parse(localStorage.getItem("xmas_logistics_ranking_v3")) || [];
+            const rows = JSON.parse(localStorage.getItem("xmas_logistics_ranking_v4")) || [];
             rows.push({ team, score: pts, time });
-            localStorage.setItem("xmas_logistics_ranking_v3", JSON.stringify(rows));
+            localStorage.setItem("xmas_logistics_ranking_v4", JSON.stringify(rows));
 
             const status = document.getElementById("gs-status");
             status.textContent = "Wysyłanie wyniku do Google Sheets...";
@@ -819,8 +843,8 @@
         }
 
         function clearLocalRanking() {
-            localStorage.removeItem("xmas_logistics_ranking_v3");
-            localStorage.removeItem("xmas_logistics_ranking_v3_gs_cache");
+            localStorage.removeItem("xmas_logistics_ranking_v4");
+            localStorage.removeItem("xmas_logistics_ranking_v4_gs_cache");
             liveRankingCache = [];
             renderLegend([]);
             renderRankingRows([]);
